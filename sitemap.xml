@@ -5,29 +5,61 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://phellipe.eti.br/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/"/>
-    <image:image>
-      <image:loc>https://phellipe.eti.br/assets/joao-phellipe-640.jpg</image:loc>
-    </image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/joao-phellipe-640.jpg</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/macau-1986.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-dashboard-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-tv-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-inicio-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-simulador-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/insta-ofertas-encarte-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/autopark-saida-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/mobilidade-chamada-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/noitar-mapa-1280.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/nautra-integridade-560.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/wing5-abertura-1672.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/poquer-mesa-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/poquer-trem-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-amazonia-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-deserto-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-artico-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-vulcao-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-pantano-800.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://phellipe.eti.br/en/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/"/>
-    <image:image>
-      <image:loc>https://phellipe.eti.br/assets/joao-phellipe-640.jpg</image:loc>
-    </image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/joao-phellipe-640.jpg</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/macau-1986.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-dashboard-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-tv-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-inicio-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-simulador-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/insta-ofertas-encarte-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/autopark-saida-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/mobilidade-chamada-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/noitar-mapa-1280.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/nautra-integridade-560.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/wing5-abertura-1672.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/poquer-mesa-1600.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/poquer-trem-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-amazonia-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-deserto-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-artico-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-vulcao-800.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/river-pantano-800.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://phellipe.eti.br/video/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/video/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/video/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/video/"/>
@@ -43,7 +75,7 @@
   </url>
   <url>
     <loc>https://phellipe.eti.br/en/video/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/video/"/>
     <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/video/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/video/"/>
@@ -56,5 +88,80 @@
       <video:duration>97</video:duration>
       <video:publication_date>2026-10-09T16:22:36-03:00</video:publication_date>
     </video:video>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/documentos/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/documentos/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/documentos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/records/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/records/"/>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/en/records/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/documentos/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/documentos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/records/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/records/"/>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/servicos/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/projetos/maintenance/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/projetos/maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/projetos/maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/work/maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/work/maintenance/"/>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-dashboard-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-chamado-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-fila-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-offline-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-salvo-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-tv-1440.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/en/work/maintenance/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/projetos/maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/projetos/maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/work/maintenance/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/work/maintenance/"/>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-dashboard-1440.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-chamado-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-fila-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-offline-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-salvo-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/maintenance-tv-1440.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/projetos/quanto-sobra/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/projetos/quanto-sobra/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/projetos/quanto-sobra/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/work/quanto-sobra/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/work/quanto-sobra/"/>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-inicio-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-simulador-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-relatorios-780.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/en/work/quanto-sobra/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://phellipe.eti.br/projetos/quanto-sobra/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://phellipe.eti.br/projetos/quanto-sobra/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phellipe.eti.br/en/work/quanto-sobra/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phellipe.eti.br/en/work/quanto-sobra/"/>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-inicio-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-simulador-780.webp</image:loc></image:image>
+    <image:image><image:loc>https://phellipe.eti.br/assets/work/quanto-sobra-relatorios-780.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://phellipe.eti.br/jogos/poker-saloon/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <image:image><image:loc>https://phellipe.eti.br/assets/social/og-poker-saloon-1200x630.jpg</image:loc></image:image>
   </url>
 </urlset>

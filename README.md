@@ -3,15 +3,19 @@
 Personal portfolio of **João Phellipe de Freitas Pinto** — senior software engineer
 in Mossoró (RN), Brazil.
 
-A bilingual, dark-themed static site: Portuguese at `/` and English at `/en/`, each a
-real, indexable page (no client-side translation). Plain HTML, CSS and vanilla
-JavaScript, published as-is by GitHub Pages; a tiny Node script generates both pages
-from one source so they never drift apart.
+A bilingual static site: Portuguese at `/` and English at `/en/`, each a real, indexable
+page (no client-side translation). Plain HTML, CSS and vanilla JavaScript, published
+as-is by GitHub Pages; a small Node script generates every page from one source so the
+two languages never drift apart.
+
+The design is a quilt of salt ponds. A satellite photo of the salt works in Macau (RN)
+opens the site, the base colors were measured from it, and each project fills a pond
+with its own product color and a real screen.
 
 ## Editing workflow
 
-Do **not** edit `index.html`, `en/index.html`, `video/index.html`,
-`en/video/index.html`, `404.html`, `sitemap.xml` or `site.webmanifest` by hand — they are generated. Edit the sources and rebuild:
+Do **not** edit any `index.html`, `404.html`, `sitemap.xml` or `site.webmanifest` by hand:
+they are generated. Edit the sources and rebuild:
 
 ```bash
 # 1. edit text / data (PT and EN side by side)  -> src/content.mjs
@@ -48,7 +52,7 @@ search engines keep the old URL).
 The video lives on its own watch pages, `/video/` (pt-BR) and `/en/video/` (en): H1,
 player, chapters (`?t=SECONDS` links, `VIDEO_PAGE.chapters` in `src/content.mjs`),
 transcript, `VideoObject` and an entry with the Google video extension in the
-sitemap. The home pages keep the embedded player and link to them. Adjust the
+sitemap. The home pages only link to them. Adjust the
 chapter times to the final render; the last `Clip` ends at `VIDEO.duration`.
 
 ## Local development
@@ -68,22 +72,32 @@ npx -y lighthouse@13.4.1 http://localhost:3000/en/ --preset=desktop --output=htm
 ## Structure
 
 ```
-index.html          Portuguese page (generated)
-en/index.html       English page (generated)
-video/index.html    Portuguese video page (generated)
-en/video/index.html English video page (generated)
-404.html            Not-found page, noindex (generated)
-src/content.mjs     ALL site content, PT + EN, structured data, video placeholders
-tools/build.mjs     Generator (no dependencies)
-styles.css          Single source of the CSS (inlined into the pages at build time)
-script.js           Nav, scroll reveal, hero typing, video player (no i18n, no trackers)
-assets/             Portrait (AVIF/WebP/JPEG), fonts, icons, social images, video
-sitemap.xml         Home and video pages with hreflang alternates (generated)
-robots.txt          Allow all + sitemap
-site.webmanifest    PWA manifest (generated)
-<key>.txt           IndexNow key (generated)
-CNAME, .nojekyll    GitHub Pages settings
+index.html, en/                    Home pages (generated)
+projetos/<id>/, en/work/<id>/      Case studies, from CASES (generated)
+documentos/, en/records/           Public records and publications (generated)
+servicos/                          Services page, Portuguese only (generated)
+video/, en/video/                  Video watch pages (generated)
+404.html                           Not-found page, noindex (generated)
+src/content.mjs                    ALL site content, PT + EN, and structured data
+tools/build.mjs                    Generator (no dependencies)
+tools/poker.mjs                    Imports the Poker Saloon game from its own project
+jogos/poker-saloon/                Playable game (imported, do not edit)
+styles.css                         Single source of the CSS (inlined at build time)
+script.js                          Header state, mobile menu, video chapters
+assets/work/                       Product screens and the satellite photo (AVIF/WebP)
+assets/                            Portrait, font (Archivo, OFL), icons, social images, video
+sitemap.xml, site.webmanifest      Generated
+robots.txt                         Allow all + sitemap
+<key>.txt                          IndexNow key (generated)
+CNAME, .nojekyll                   GitHub Pages settings
 ```
+
+### Image credit
+
+`assets/work/macau-*` and `assets/social/*` derive from
+[Macau, Brazil, on a CBERS4 MUX image](https://commons.wikimedia.org/wiki/File:Macau,_Brazil,_on_a_CBERS4_MUX_image.jpg),
+INPE, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Cropped, resized and,
+in the social images, overlaid with text; these derivatives stay under the same license.
 
 ## Deployment — GitHub Pages
 

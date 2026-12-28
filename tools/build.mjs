@@ -7,9 +7,9 @@
 // Lê src/content.mjs (texto PT/EN, dados estruturados, placeholders do vídeo),
 // styles.css (CSS, embutido em cada página) e assets/video/*.vtt (a transcrição
 // do vídeo é gerada a partir das legendas) e escreve:
-//   index.html (pt-BR) · en/index.html (en) · video/index.html (pt-BR) ·
-//   en/video/index.html (en) · 404.html · sitemap.xml · site.webmanifest ·
-//   <chave-indexnow>.txt
+//   as homes (/ e /en/), os casos (/projetos/… e /en/work/…), /documentos/ e
+//   /en/records/, /servicos/, as páginas do vídeo, 404.html, sitemap.xml,
+//   site.webmanifest e <chave-indexnow>.txt
 // Sem dependências: só Node.js 18+. O site publicado continua 100% estático.
 // =============================================================================
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -75,7 +75,9 @@ function minifyCss(css) {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
-    .replace(/\s*([{};:,>])\s*/g, '$1')
+    // o espaço antes de ":" tem significado em seletor (".tank :focus-visible"): só o de depois sai
+    .replace(/\s*([{};,>])\s*/g, '$1')
+    .replace(/:\s+/g, ':')
     .replace(/;}/g, '}')
     .trim();
 }
@@ -199,6 +201,43 @@ function durationLabel(lang) {
   return parts.length ? parts.join(' ') : null;
 }
 
+// -------------------------------------------------------- mapa das páginas ----
+// Caminho de cada página por língua. Quem só tem `pt` não publica hreflang.
+const PAGES = {
+  home: PAGE_PATH,
+  video: VIDEO_PATH,
+  records: C.RECORDS.path,
+  services: C.SERVICES_PAGE.path,
+  ...Object.fromEntries(Object.entries(C.CASES).map(([id, c]) => [id, c.path])),
+};
+const pathOf = (key, lang) => {
+  const p = PAGES[key] && PAGES[key][lang];
+  if (!p) throw new Error(`Página "${key}" não existe em "${lang}"`);
+  return p;
+};
+const urlOf = (key, lang) => ORIGIN + pathOf(key, lang);
+const bilingual = (key) => LANGS.every((l) => PAGES[key][l]);
+const toJson = (graph) => `  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/<\//g, '<\\/')}</script>`;
+const JOAO = { '@id': `${ORIGIN}/#joao` };
+const joaoShort = { '@type': 'Person', '@id': `${ORIGIN}/#joao`, name: C.SITE.name, url: `${ORIGIN}/` };
+const siteShort = { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, url: `${ORIGIN}/`, name: C.SITE.name, publisher: JOAO };
+
+// ------------------------------------------------------------------ imagens ----
+const TANKS = [...C.WORK.tanks, ...C.WORK.games.tanks];
+const SHOTS = Object.fromEntries(TANKS.flatMap((t) => [...(t.shots || []), ...(t.steps || []).map((s) => s.shot)]).map((s) => [s.name, s]));
+// telas usadas só nas páginas de caso
+Object.assign(SHOTS, {
+  'maintenance-offline': { name: 'maintenance-offline', widths: [480, 780], w: 780, h: 1688, alt: { pt: 'Fila do técnico sem internet: selo Offline e dois serviços aguardando envio', en: 'The technician’s queue with no connection: an Offline badge and two work orders waiting to be sent' } },
+  'quanto-sobra-relatorios': { name: 'quanto-sobra-relatorios', widths: [480, 780], w: 780, h: 1695, alt: { pt: 'Relatórios do Quanto Sobra: sobra mês a mês e gastos por categoria', en: 'Quanto Sobra reports: what was left each month and spending by category' } },
+});
+
+/** <picture> AVIF/WebP com dimensões reservadas. */
+function picture(shot, lang, { sizes, eager = false } = {}) {
+  const set = (ext) => shot.widths.map((w) => `/assets/work/${shot.name}-${w}.${ext} ${w}w`).join(', ');
+  const largest = shot.widths[shot.widths.length - 1];
+  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="/assets/work/${shot.name}-${largest}.webp" width="${shot.w}" height="${shot.h}" alt="${esc(L(shot.alt, lang, shot.name))}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></picture>`;
+}
+
 // -------------------------------------------------------------- JSON-LD -------
 function person(lang) {
   const sameAs = Object.values(C.PROFILES).filter(Boolean);
@@ -259,33 +298,75 @@ function person(lang) {
 
 function itemList(lang) {
   const url = pageUrl(lang);
-  const items = [];
-  for (const group of C.WORK.groups) {
-    for (const w of group.items) {
-      const node = {
-        '@type': 'CreativeWork',
-        '@id': `${url}#${w.id}`,
-        name: stripTags(L(w.title, lang)),
-        description: firstSentences(L(w.text, lang), w.ld.sentences || 1),
-        url: `${url}#${w.id}`,
-      };
-      if (w.ld.url) node.url = w.ld.url;
-      if (w.ld.sameAs) node.sameAs = w.ld.sameAs;
-      node[w.ld.role === 'creator' ? 'creator' : 'contributor'] = { '@id': `${ORIGIN}/#joao` };
-      if (w.ld.copyrightHolder === 'UFERSA') {
-        node.copyrightHolder = { '@type': 'CollegeOrUniversity', name: 'Universidade Federal Rural do Semi-Árido', alternateName: 'UFERSA' };
-      }
-      items.push({ '@type': 'ListItem', position: items.length + 1, item: node });
-    }
-  }
+  const works = [
+    ...C.WORK.tanks.filter((w) => !w.part),
+    ...C.WORK.others.items, ...C.WORK.clients.items, ...C.WORK.games.tanks.filter((w) => !w.part), ...C.WORK.ufersa.items,
+  ];
   return {
     '@type': 'ItemList',
     '@id': `${url}#trabalhos`,
     name: L(C.WORK.listName, lang),
     itemListOrder: 'https://schema.org/ItemListUnordered',
-    numberOfItems: items.length,
-    itemListElement: items,
+    numberOfItems: works.length,
+    itemListElement: works.map((w, i) => {
+      const page = w.casePage ? urlOf(w.casePage, lang) : null;
+      const node = {
+        '@type': w.ld.type || 'CreativeWork',
+        '@id': `${url}#${w.id}`,
+        ...(w.ld.platform ? { gamePlatform: w.ld.platform } : {}),
+        name: stripTags(L(w.title, lang)),
+        description: firstSentences(L(w.text, lang), w.ld.sentences || 1),
+        url: page || w.ld.url || `${url}#${w.id}`,
+        [w.ld.role === 'creator' ? 'creator' : 'contributor']: JOAO,
+      };
+      const same = [w.ld.sameAs, page ? w.ld.url : null].filter(Boolean);
+      if (same.length) node.sameAs = same;
+      if (w.ld.copyrightHolder === 'UFERSA') {
+        node.copyrightHolder = { '@type': 'CollegeOrUniversity', name: 'Universidade Federal Rural do Semi-Árido', alternateName: 'UFERSA' };
+      }
+      return { '@type': 'ListItem', position: i + 1, item: node };
+    }),
   };
+}
+
+function homeJsonLd(lang) {
+  const url = pageUrl(lang);
+  const website = { ...siteShort, alternateName: ['phellipe.eti.br', C.SITE.fullName], inLanguage: ['pt-BR', 'en'] };
+  const profile = {
+    '@type': 'ProfilePage',
+    '@id': `${url}#perfil`,
+    url,
+    name: L(C.META.title, lang),
+    inLanguage: HTML_LANG[lang],
+    isPartOf: { '@id': `${ORIGIN}/#website` },
+    dateCreated: C.SITE.created[lang],
+    dateModified: C.SITE.updated,
+    mainEntity: JOAO,
+    primaryImageOfPage: { '@id': `${ORIGIN}/#foto` },
+  };
+  return toJson([website, profile, person(lang), itemList(lang)]);
+}
+
+/** WebPage + BreadcrumbList das páginas internas; `extra` entra no mesmo grafo. */
+function innerJsonLd({ key, lang, title, description, crumb, mainEntity, extra = [], type = 'WebPage' }) {
+  const url = urlOf(key, lang);
+  return toJson([
+    siteShort,
+    {
+      '@type': type, '@id': `${url}#webpage`, url, name: title, description, inLanguage: HTML_LANG[lang],
+      isPartOf: { '@id': `${ORIGIN}/#website` }, author: JOAO, dateModified: C.SITE.updated,
+      breadcrumb: { '@id': `${url}#breadcrumb` }, ...(mainEntity ? { mainEntity } : {}),
+    },
+    {
+      '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: L(C.CASE_UI.crumbHome, lang), item: pageUrl(lang) },
+        { '@type': 'ListItem', position: 2, name: crumb, item: url },
+      ],
+    },
+    joaoShort,
+    ...extra,
+  ]);
 }
 
 const chaptersOf = (lang) => L(C.VIDEO_PAGE.chapters, lang, 'VIDEO_PAGE.chapters');
@@ -382,472 +463,315 @@ function videoJsonLd(lang, transcript) {
   return `${note}  <script type="application/ld+json">${json}</script>`;
 }
 
-function jsonLd(lang) {
-  const url = pageUrl(lang);
-  const website = {
-    '@type': 'WebSite',
-    '@id': `${ORIGIN}/#website`,
-    url: `${ORIGIN}/`,
-    name: C.SITE.name,
-    alternateName: ['phellipe.eti.br', C.SITE.fullName],
-    inLanguage: ['pt-BR', 'en'],
-    publisher: { '@id': `${ORIGIN}/#joao` },
-  };
-  const profile = {
-    '@type': 'ProfilePage',
-    '@id': `${url}#perfil`,
-    url,
-    name: L(C.META.title, lang),
-    inLanguage: HTML_LANG[lang],
-    isPartOf: lang === 'pt' ? { '@id': `${ORIGIN}/#website` } : { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, url: `${ORIGIN}/`, name: C.SITE.name },
-    dateCreated: C.SITE.created[lang],
-    dateModified: C.SITE.updated,
-    mainEntity: { '@id': `${ORIGIN}/#joao` },
-    primaryImageOfPage: { '@id': `${ORIGIN}/#foto` },
-  };
-  // O VideoObject mora nas páginas do vídeo (/video/, /en/video/), não nas homes.
-  const graph = [...(lang === 'pt' ? [website] : []), profile, person(lang), itemList(lang)];
-  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/<\//g, '<\\/');
-  const notes = [];
-  const missing = ['linkedin', 'instagram', 'youtube'].filter((k) => !C.PROFILES[k]);
-  if (missing.length) notes.push(`<!-- sameAs: ${missing.join(', ')} ainda não existem. Quando existirem, preencha PROFILES em src/content.mjs e rode: node tools/build.mjs -->`);
-  return `${notes.map((n) => `  ${n}\n`).join('')}  <script type="application/ld+json">${json}</script>`;
-}
-
 // ------------------------------------------------------------------ <head> ----
 const CSS = minifyCss(readFileSync(join(ROOT, 'styles.css'), 'utf8'));
-// Retrato (LCP no celular): o mesmo srcset/sizes no <picture> e no preload do <head>.
-const PORTRAIT_SIZES = '(max-width: 880px) 218px, 318px';
-const PORTRAIT_SRCSET = (ext) => [320, 480, 640].map((w) => `/assets/joao-phellipe-${w}.${ext} ${w}w`).join(', ');
+const FONT = '/assets/fonts/archivo-latin-wght-normal.woff2';
 
-function head(lang) {
-  const t = (v, w) => L(v, lang, w);
-  const url = pageUrl(lang);
+function head({ key, lang, title, description, ogType = 'website', image, imageAlt, imageSize = [1200, 630], extra = '', preload = '' }) {
+  const url = urlOf(key, lang);
   const other = lang === 'pt' ? 'en' : 'pt';
-  const title = t(C.META.title);
-  const desc = t(C.META.description);
-  const img = abs(t(C.META.ogImage));
-  const imgAlt = t(C.META.ogImageAlt);
+  const both = bilingual(key);
   return `<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>(function(d){d.classList.add('js');if(location.hash.length>1)d.classList.add('cv-off')})(document.documentElement)</script>
+  <script>document.documentElement.classList.add('js')</script>
   <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}">
+  <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
-${ALTERNATES.map(([hl, l]) => `  <link rel="alternate" hreflang="${hl}" href="${pageUrl(l)}">`).join('\n')}
-  <meta name="robots" content="max-image-preview:large">
+${both ? `${ALTERNATES.map(([hl, l]) => `  <link rel="alternate" hreflang="${hl}" href="${urlOf(key, l)}">`).join('\n')}\n` : ''}  <meta name="robots" content="max-image-preview:large">
   <meta name="author" content="${esc(C.SITE.fullName)}">
-  <meta name="theme-color" content="#0A0B0E">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="${key === 'home' ? '#0a1971' : '#f7fcfb'}">
 
-  <meta property="og:type" content="profile">
+  <meta property="og:type" content="${ogType}">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(desc)}">
-  <meta property="og:image" content="${img}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:image" content="${abs(image)}">
+  <meta property="og:image:width" content="${imageSize[0]}">
+  <meta property="og:image:height" content="${imageSize[1]}">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="${esc(imgAlt)}">
-  <meta property="og:locale" content="${C.META.ogLocale[lang]}">
-  <meta property="og:locale:alternate" content="${C.META.ogLocale[other]}">
-  <meta property="og:site_name" content="${esc(C.SITE.name)}">
-  <meta property="profile:first_name" content="${esc(C.SITE.givenName)}">
-  <meta property="profile:last_name" content="${esc(C.SITE.familyName)}">
+  <meta property="og:image:alt" content="${esc(imageAlt)}">
+  <meta property="og:locale" content="${C.META.ogLocale[lang]}">${both ? `
+  <meta property="og:locale:alternate" content="${C.META.ogLocale[other]}">` : ''}
+  <meta property="og:site_name" content="${esc(C.SITE.name)}">${extra}
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(desc)}">
-  <meta name="twitter:image" content="${img}">
-  <meta name="twitter:image:alt" content="${esc(imgAlt)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${abs(image)}">
+  <meta name="twitter:image:alt" content="${esc(imageAlt)}">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-
-  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="${PORTRAIT_SRCSET('avif')}" imagesizes="${PORTRAIT_SIZES}">
-  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+${preload}
+  <link rel="preload" href="${FONT}" as="font" type="font/woff2" crossorigin>
 
   <style>${CSS}</style>
 </head>`;
 }
-
-/** <head> da página do vídeo: mesmo padrão da home, com title/description/OG próprios. */
-function videoHead(lang) {
-  const t = (v, w) => L(v, lang, w);
-  const url = videoPageUrl(lang);
-  const other = lang === 'pt' ? 'en' : 'pt';
-  const title = t(C.VIDEO_PAGE.title);
-  const desc = t(C.VIDEO_PAGE.description);
-  const f = C.VIDEO.files[lang];
-  const poster = abs(f.poster);
-  const posterAlt = t(C.VIDEO_PAGE.posterAlt);
-  const ready = videoReady(lang);
-  return `<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>(function(d){d.classList.add('js');if(location.hash.length>1)d.classList.add('cv-off')})(document.documentElement)</script>
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${url}">
-${ALTERNATES.map(([hl, l]) => `  <link rel="alternate" hreflang="${hl}" href="${videoPageUrl(l)}">`).join('\n')}
-  <meta name="robots" content="max-image-preview:large">
-  <meta name="author" content="${esc(C.SITE.fullName)}">
-  <meta name="theme-color" content="#0A0B0E">
-  <meta name="color-scheme" content="dark">
-
-  <meta property="og:type" content="video.other">
-  <meta property="og:url" content="${url}">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(desc)}">
-  <meta property="og:image" content="${poster}">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="720">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="${esc(posterAlt)}">${ready ? `
-  <meta property="og:video" content="${abs(f.mp4)}">
-  <meta property="og:video:type" content="video/mp4">
-  <meta property="og:video:width" content="1280">
-  <meta property="og:video:height" content="720">` : ''}
-  <meta property="og:locale" content="${C.META.ogLocale[lang]}">
-  <meta property="og:locale:alternate" content="${C.META.ogLocale[other]}">
-  <meta property="og:site_name" content="${esc(C.SITE.name)}">
-
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(desc)}">
-  <meta name="twitter:image" content="${poster}">
-  <meta name="twitter:image:alt" content="${esc(posterAlt)}">
-
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-
-  <link rel="preload" as="image" href="${f.poster}" fetchpriority="high">
-  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-
-  <style>${CSS}</style>
-</head>`;
-}
+const defaultOg = (lang) => ({ image: L(C.META.ogImage, lang), imageAlt: L(C.META.ogImageAlt, lang) });
 
 // ------------------------------------------------------------------ blocos ----
-function sectionHead(lang, s, { note, noteId } = {}) {
-  return `<header class="section-head" data-reveal>
-        <p class="kicker mono"><span class="kicker-num">${s.num}</span><span>${L(s.kicker, lang)}</span></p>
-        <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>${note ? `\n        <p class="section-note"${noteId ? ` id="${noteId}"` : ''}>${note}</p>` : ''}
-      </header>`;
-}
-
-/** Link para a OUTRA língua: na home leva à home dela; na página do vídeo, à página do vídeo dela. */
-function langSwitch(lang, mode) {
+function langSwitch(key, lang) {
   const sw = C.UI.langSwitch[lang];
-  return mode === 'video' ? { ...sw, href: VIDEO_PATH[lang === 'pt' ? 'en' : 'pt'] } : sw;
+  const other = lang === 'pt' ? 'en' : 'pt';
+  return { ...sw, href: PAGES[key][other] || PAGE_PATH[other] };
 }
 
-function siteHeader(lang, mode = 'home') {
-  const sw = langSwitch(lang, mode);
-  // na página do vídeo, a marca e o menu levam à home da mesma língua
-  const base = mode === 'video' ? PAGE_PATH[lang] : '';
-  const links = C.UI.nav.map((n) => `          <li><a href="${base}${n.href}">${L(n, lang, 'nav')}</a></li>`).join('\n');
+function siteHeader(lang, key) {
+  const sw = langSwitch(key, lang);
+  const base = key === 'home' ? '' : PAGE_PATH[lang];
+  const links = C.UI.nav.map((n) => `          <li><a href="${n.page ? pathOf(n.page, lang) : base + n.href}"${n.page === key ? ' aria-current="page"' : ''}>${L(n, lang, 'nav')}</a></li>`).join('\n');
   return `  <a class="skip-link" href="#conteudo">${L(C.UI.skip, lang)}</a>
 
   <header class="site-header" id="site-header">
     <nav class="nav" aria-label="${L(C.UI.navLabel, lang)}">
-      <a class="brand" href="${mode === 'video' ? PAGE_PATH[lang] : '#topo'}">phellipe<span class="brand-accent">.eti.br</span></a>
-
-      <button class="nav-toggle" type="button" data-menu-toggle aria-label="${L(C.UI.menuOpen, lang)}" aria-expanded="false" aria-controls="nav-menu">
+      <a class="brand" href="${key === 'home' ? '#topo' : PAGE_PATH[lang]}">phellipe.eti.br</a>
+      <button class="nav-toggle" type="button" data-menu-toggle aria-label="${L(C.UI.menu, lang)}" aria-expanded="false" aria-controls="nav-menu">
         <span aria-hidden="true"></span>
         <span aria-hidden="true"></span>
       </button>
-
       <div class="nav-menu" id="nav-menu">
         <ul class="nav-links">
 ${links}
         </ul>
       </div>
-
-      <!-- fora do menu: no celular a troca de idioma fica visível ao lado do botão -->
       <a class="lang-toggle" href="${sw.href}" hreflang="${sw.hreflang}" lang="${sw.lang}" aria-label="${sw.aria}">${sw.label}</a>
     </nav>
   </header>`;
 }
 
+const whatsappBtn = (lang, cls, label) => `<a class="btn ${cls}" href="${C.SITE.whatsapp}" target="_blank" rel="noopener noreferrer">${L(label, lang)}<span class="visually-hidden"> ${L(C.UI.external, lang)}</span></a>`;
+
+const HERO_SETS = {
+  wide: (ext) => [960, 1440, 1986].map((w) => `/assets/work/macau-${w}.${ext} ${w}w`).join(', '),
+  tall: (ext) => `/assets/work/macau-retrato-640.${ext}`,
+};
 function hero(lang) {
   const H = C.HERO;
-  const t = (v, w) => L(v, lang, w);
-  const sizes = PORTRAIT_SIZES;
-  const set = PORTRAIT_SRCSET;
-  const stats = H.stats
-    .map((s) => `
-        <li>
-          <span class="stat-num">${t(s.num, 'stats.num')}${s.plus ? '<span class="stat-plus">+</span>' : ''}</span>
-          <span class="stat-label mono">${t(s, 'stats')}</span>
-        </li>`)
-    .join('');
-  const words = t(H.typed);
-  // A palavra digitada muda sozinha: fica oculta para leitores de tela, que
-  // recebem (como os buscadores) a lista completa num texto visualmente oculto.
   return `
-    <!-- ============ HERO ============ -->
     <section class="hero" id="topo" aria-labelledby="hero-title">
-      <div class="hero-grid">
-        <div class="hero-main">
-          <h1 class="hero-title" id="hero-title">
-            <span class="hero-name">${C.SITE.name}</span>
-            <span class="hero-role"><span class="visually-hidden">— </span>${t(H.role)}</span>
-          </h1>
-          <p class="hero-statement">${t(H.statement)}</p>
-          <p class="hero-focus mono">
-            <span class="prompt" aria-hidden="true">~$</span>
-            <span>${t(H.focus)}</span><span class="visually-hidden">: ${words.join(', ')}.</span>
-            <span class="typed" aria-hidden="true" data-typed data-typed-words="${esc(words.join('|'))}">${words[0]}</span><span class="caret" aria-hidden="true"></span>
-          </p>
-          <p class="hero-sub">${t(H.sub)}</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#trabalhos">${t(H.ctaWork)}</a>
-            <a class="btn btn-ghost" href="#contato">${t(H.ctaContact)}</a>
-          </div>
-        </div>
-
-        <div class="hero-aside">
-          <figure class="portrait">
-            <picture>
-              <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">
-              <source type="image/webp" srcset="${set('webp')}" sizes="${sizes}">
-              <img src="${C.SITE.photo.jpg}" width="${C.SITE.photo.width}" height="${C.SITE.photo.height}" fetchpriority="high" alt="${esc(t(H.portraitAlt))}">
-            </picture>
-            <figcaption class="portrait-tag mono">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>${t(H.available)}</span>
-            </figcaption>
-          </figure>
-        </div>
+      <div class="hero-img">
+        <picture>
+          <source media="(max-width: 560px)" type="image/avif" srcset="${HERO_SETS.tall('avif')}" width="640" height="1116">
+          <source media="(max-width: 560px)" type="image/webp" srcset="${HERO_SETS.tall('webp')}" width="640" height="1116">
+          <source type="image/avif" srcset="${HERO_SETS.wide('avif')}" sizes="100vw">
+          <img src="/assets/work/macau-1440.webp" srcset="${HERO_SETS.wide('webp')}" sizes="100vw" width="1986" height="1116" fetchpriority="high" alt="${esc(L(H.imageAlt, lang))}">
+        </picture>
       </div>
-
-      <ul class="hero-stats" aria-label="${t(H.statsLabel)}">${stats}
-      </ul>
-    </section>`;
-}
-
-function videoSection(lang, transcript) {
-  const s = C.SECTIONS.video;
-  const f = C.VIDEO.files[lang];
-  const V = C.VIDEO_UI;
-  const t = (v, w) => L(v, lang, w);
-  const paras = transcript.paragraphs.map((p) => `          <p>${esc(p)}</p>`).join('\n');
-  // link de download só quando o MP4 existe; legenda com a duração só quando ela é conhecida
-  const download = videoReady(lang) ? ` <a href="${f.mp4}">${t(V.download)}</a>` : '';
-  const dur = durationLabel(lang);
-  const caption = dur ? `\n        <figcaption class="video-caption mono">${t(V.caption).replace('{d}', dur)}</figcaption>` : '';
-  return `
-    <!-- ============ 00 — VÍDEO ============ -->
-    <section class="section section-video" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s, { note: t(V.note), noteId: 'video-desc' })}
-      <figure class="video-player" data-reveal>
-        <div class="video-frame">
-          <video id="video-apresentacao" controls playsinline preload="none" width="1280" height="720" data-poster="${f.poster}" aria-describedby="video-desc">
-            <source src="${f.mp4}" type="video/mp4">
-            <track kind="captions" srclang="${HTML_LANG[lang]}" label="${t(V.trackLabel)}" src="${f.vtt}">
-            <p>${t(V.noVideo)}${download}</p>
-          </video>
-          <div class="video-fallback" role="status" data-msg="${esc(t(V.fallback))}"></div>
-        </div>${caption}
-      </figure>
-      <p class="video-more" data-reveal><a class="btn btn-ghost" href="${VIDEO_PATH[lang]}">${t(C.VIDEO_PAGE.homeLink)}</a></p>
-      <details class="transcript" data-reveal>
-        <summary>${t(V.transcript)}</summary>
-        <div class="transcript-body">
-${paras}
-        </div>
-      </details>
-    </section>`;
-}
-
-function about(lang) {
-  const s = C.SECTIONS.about;
-  const ps = C.ABOUT.map((p, i) => `        <p>${L(p, lang, `ABOUT[${i}]`)}</p>`).join('\n');
-  return `
-    <!-- ============ 01 — SOBRE ============ -->
-    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s)}
-      <div class="about-body" data-reveal>
-${ps}
+      <div class="hero-copy">
+        <h1 id="hero-title">
+          <span class="hero-name">${C.SITE.name}</span><span class="visually-hidden">, </span>
+          <span class="hero-role">${L(H.role, lang)}</span>
+        </h1>
+        <p class="hero-statement">${L(H.statement, lang)}</p>
+        <p class="hero-cta">${whatsappBtn(lang, 'btn-salt', H.ctaContact)} <a class="btn btn-sea" href="#trabalhos">${L(H.ctaWork, lang)}</a></p>
       </div>
-    </section>`;
+    </section>
+    <p class="hero-credit">${L(H.credit, lang)}</p>`;
 }
 
-function services(lang) {
-  const s = C.SECTIONS.services;
-  const items = C.SERVICES.items
-    .map((it, i) => `
-        <li class="service-card" data-reveal>
-          <span class="service-num mono">/${String(i + 1).padStart(2, '0')}</span>
-          <h3 class="service-title">${L(it.title, lang)}</h3>
-          <p class="service-desc">${L(it.text, lang)}</p>
-        </li>`)
-    .join('');
-  return `
-    <!-- ============ 02 — SERVIÇOS ============ -->
-    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s, { note: L(C.SERVICES.intro, lang) })}
-      <ul class="service-grid">${items}
-      </ul>
-    </section>`;
-}
+const PHONES = new Set(['quanto-sobra', 'quanto-sobra-simulador', 'mobilidade']);
+const SPLIT = new Set(['autopark', 'noitar', 'poquer', 'river-assault']);
+const FULL_BLEED = new Set(['wing-5']);
+const TANK_SIZES = {
+  maintenance: '(max-width: 820px) 135vw, 57vw',
+  'maintenance-tv': '(max-width: 1080px) 98vw, 60vw',
+  'quanto-sobra': '(max-width: 820px) 70vw, 23vw',
+  'quanto-sobra-simulador': '(max-width: 1080px) 60vw, 25vw',
+  'insta-ofertas': '(max-width: 820px) 140vw, 61vw',
+  mobilidade: '(max-width: 1080px) 70vw, 24vw',
+  'nautra-rh': '(max-width: 1080px) 80vw, 33vw',
+  'wing-5': '(max-width: 820px) 135vw, 99vw',
+  'poquer-filme': '(max-width: 1080px) 98vw, 70vw',
+};
 
-function stack(lang) {
-  const s = C.SECTIONS.stack;
-  const groups = C.STACK.map((g) => {
-    const tags = g.tags.map((tag) => `<li class="tag">${L(tag, lang, 'stack')}</li>`).join('');
+function tank(w, lang) {
+  const t = (v) => L(v, lang, w.id);
+  const sizes = TANK_SIZES[w.id] || '(max-width: 1080px) 98vw, 66vw';
+  if (w.steps) {
+    const steps = w.steps.map((s) => `
+          <li class="step"><p>${t(s.text)}</p><div class="shot">${picture(s.shot, lang, { sizes: '(max-width: 820px) 68vw, 20vw' })}</div></li>`).join('');
     return `
-        <div class="stack-group" data-reveal>
-          <h3 class="stack-label mono">${L(g.label, lang)}</h3>
-          <ul class="tag-list">${tags}</ul>
+        <div class="tank tank-part tank-${w.id}" id="${w.id}">
+          <ol class="steps" tabindex="0" aria-label="${esc(lang === 'pt' ? 'Do defeito ao serviço registrado' : 'From fault to finished work order')}">${steps}
+          </ol>
         </div>`;
-  }).join('');
+  }
+  const shots = (w.shots || []).map((s) => picture(s, lang, { sizes })).join('');
+  const shotCls = `tank-shot shot${PHONES.has(w.id) ? ' shot-phone' : ''}`;
+  if (w.part) {
+    const cap = `<figcaption class="tank-caption">${t(w.caption)}</figcaption>`;
+    const img = `<div class="${shotCls}">${shots}</div>`;
+    return `
+        <figure class="tank tank-part tank-${w.id}${w.cover ? ' tank-cover' : ''}" id="${w.id}">
+          ${w.cover ? img + cap : cap + img}
+        </figure>`;
+  }
+  const split = SPLIT.has(w.id);
+  const links = [
+    w.casePage ? `<a href="${pathOf(w.casePage, lang)}">${t(C.CASE_UI.more)}<span class="visually-hidden">: ${t(w.title)}</span></a>` : '',
+    ...(w.links || []).map((l) => extLink(l.href, t(l), lang, { hreflang: l.hreflang })),
+    w.play ? `<a class="btn btn-play" href="${w.play.href}" hreflang="pt-BR">${t(w.play)}</a>` : '',
+  ].filter(Boolean).join('\n              ');
+  const headBlock = `<h3 class="tank-title">${t(w.title)}</h3>
+              <p class="tank-status">${t(w.status)}</p>`;
+  const body = `<p class="tank-text">${t(w.text)}</p>
+              <p class="tank-tech">${w.tech}</p>${w.credit ? `
+              <p class="tank-credit">${t(w.credit)}</p>` : ''}${links ? `
+              <p class="tank-links">${links}</p>` : ''}`;
+  const copy = split
+    ? `<div class="tank-copy"><div>${headBlock}</div><div>${body}</div></div>`
+    : `<div class="tank-copy">${headBlock}
+              ${body}</div>`;
+  const shot = w.strip
+    ? `<ol class="strip">${w.strip.map((x) => `
+            <li>${picture(x.shot, lang, { sizes: '(max-width: 820px) 46vw, 20vw' })}<span>${t(x.label)}</span></li>`).join('')}
+          </ol>`
+    : `<div class="${shotCls}">${shots}</div>`;
   return `
-    <!-- ============ 03 — STACK ============ -->
-    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s)}
-      <div class="stack-grid">${groups}
-      </div>
-    </section>`;
+        <article class="tank tank-${w.id}${split ? ' tank-split' : ''}${FULL_BLEED.has(w.id) ? ' tank-full' : ''}" id="${w.id}">
+          ${split ? shot + copy : copy + shot}
+        </article>`;
 }
 
 function work(lang) {
   const s = C.SECTIONS.work;
-  let n = 0;
-  const groups = C.WORK.groups.map((g) => {
-    const cards = g.items.map((w) => {
-      n += 1;
-      const links = (w.links || []).map((l) => extLink(l.href, L(l, lang, `${w.id}.links`), lang, { hreflang: l.hreflang })).join('\n            ');
-      return `
-          <li class="work-card${w.featured ? ' is-featured' : ''}" id="${w.id}" data-reveal>
-            <div class="work-card-head">
-              <span class="work-num mono">${String(n).padStart(2, '0')}</span>
-              <h4 class="work-title">${L(w.title, lang)}</h4>
-            </div>
-            <p class="work-badge mono">${L(w.badge, lang)}</p>
-            <p class="work-desc">${L(w.text, lang, w.id)}</p>
-            <ul class="work-tags">${w.tags.map((tag) => `<li class="tag">${tag}</li>`).join('')}</ul>${links ? `
-            <p class="work-links">${links}</p>` : ''}
-          </li>`;
-    }).join('');
-    return `
-        <section class="work-group" aria-labelledby="grupo-${g.id}">
-          <h3 class="work-group-title mono" id="grupo-${g.id}">${L(g.title, lang)}</h3>
-          <ol class="work-list">${cards}
-          </ol>
+  const O = C.WORK.others;
+  const others = `
+        <section class="tank tank-others" aria-labelledby="outros-title">
+          <h3 id="outros-title">${L(O.title, lang)}</h3>
+          <ul class="others-list">${O.items.map((o) => `
+            <li id="${o.id}"><h4>${o.title}</h4><p>${L(o.text, lang)}</p></li>`).join('')}
+          </ul>
         </section>`;
-  }).join('');
   return `
-    <!-- ============ 04 — TRABALHOS ============ -->
-    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s, { note: L(C.WORK.note, lang) })}
-      <div class="work-groups">${groups}
+    <section id="${s.id}" aria-labelledby="${s.id}-title">
+      <div class="work-head">
+        <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>
+        <p class="section-note">${L(C.WORK.note, lang)}</p>
+      </div>
+      <div class="quilt">${C.WORK.tanks.map((w) => tank(w, lang)).join('')}${others}
       </div>
     </section>`;
 }
 
-function path(lang) {
-  const s = C.SECTIONS.path;
-  const P = C.PATH;
-  const items = P.timeline.map((it) => `
-            <li class="timeline-item">
-              <span class="timeline-period mono">${L(it.period, lang)}</span>
-              <h4 class="timeline-role">${L(it.role, lang)}</h4>
-              <p class="timeline-desc">${L(it.text, lang)}</p>
-            </li>`).join('');
-  const edu = P.education.map((e) => `
-            <li class="edu-item">
-              <span class="edu-degree">${L(e.degree, lang)}</span>
-              <span class="edu-meta mono">${L(e.meta, lang)}</span>
-            </li>`).join('');
+function games(lang) {
+  const s = C.SECTIONS.games;
   return `
-    <!-- ============ 05 — TRAJETÓRIA ============ -->
+    <section id="${s.id}" aria-labelledby="${s.id}-title">
+      <div class="work-head">
+        <h2 class="section-title section-title-big" id="${s.id}-title">${L(s.title, lang)}</h2>
+        <p class="section-note">${L(C.WORK.games.note, lang)}</p>
+      </div>
+      <div class="quilt">${C.WORK.games.tanks.map((w) => tank(w, lang)).join('')}
+      </div>
+    </section>`;
+}
+
+function clients(lang) {
+  const s = C.SECTIONS.clients;
+  return `
     <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s)}
-      <div class="path-grid">
-        <div class="path-col" data-reveal>
-          <h3 class="sub-label mono">${L(P.expLabel, lang)}</h3>
-          <ol class="timeline">${items}
+      <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>
+      <p class="section-note">${L(C.WORK.clients.note, lang)}</p>
+      <div class="rows">${C.WORK.clients.items.map((w) => `
+        <article class="row" id="${w.id}">
+          <h3>${L(w.title, lang)}</h3>
+          <div><p>${L(w.text, lang, w.id)}</p><p class="row-tech">${w.tech}</p></div>
+        </article>`).join('')}
+      </div>
+    </section>`;
+}
+
+function ufersa(lang) {
+  const s = C.SECTIONS.ufersa;
+  const U = C.WORK.ufersa;
+  return `
+    <section class="band band-mangrove" id="${s.id}" aria-labelledby="${s.id}-title">
+      <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>
+      <p class="band-lede">${L(U.text, lang)}</p>
+      <span id="publicacoes"></span><a class="band-link" id="documentos" href="${pathOf('records', lang)}">${L(U.docsLink, lang)}</a>
+      <ul class="ufersa-list">${U.items.map((w) => `
+        <li id="${w.id}">
+          <h3>${L(w.title, lang)}</h3>
+          <p>${L(w.text, lang, w.id)}</p>${(w.links || []).map((l) => `
+          <p>${extLink(l.href, L(l, lang), lang, { hreflang: l.hreflang })}</p>`).join('')}
+        </li>`).join('')}
+      </ul>
+    </section>`;
+}
+
+/** Âncoras internas dos textos apontam para a home quando o texto sai em outra página. */
+const fromHome = (html, lang) => html.replace(/href="#/g, `href="${PAGE_PATH[lang]}#`);
+
+function servicesList(lang, onHome = true) {
+  return `<ul class="services-list">${C.SERVICES.items.map((it) => `
+          <li><h3>${L(it.title, lang)}</h3><p>${onHome ? L(it.text, lang) : fromHome(L(it.text, lang), lang)}</p></li>`).join('')}
+        </ul>`;
+}
+function services(lang) {
+  const s = C.SECTIONS.services;
+  return `
+    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
+      <div class="services">
+        <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>
+        ${servicesList(lang)}
+      </div>
+    </section>`;
+}
+
+const PORTRAIT_SIZES = '(max-width: 820px) 320px, 480px';
+const PORTRAIT_SRCSET = (ext) => [320, 480, 640].map((w) => `/assets/joao-phellipe-${w}.${ext} ${w}w`).join(', ');
+function about(lang) {
+  const s = C.SECTIONS.about;
+  const p = C.SECTIONS.path;
+  const P = C.PATH;
+  const dur = durationLabel(lang);
+  return `
+    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
+      <div class="about">
+        <div class="portrait"><picture>
+          <source type="image/avif" srcset="${PORTRAIT_SRCSET('avif')}" sizes="${PORTRAIT_SIZES}">
+          <source type="image/webp" srcset="${PORTRAIT_SRCSET('webp')}" sizes="${PORTRAIT_SIZES}">
+          <img src="${C.SITE.photo.jpg}" width="${C.SITE.photo.width}" height="${C.SITE.photo.height}" loading="lazy" decoding="async" alt="${esc(L(C.PORTRAIT_ALT, lang))}">
+        </picture></div>
+        <div class="about-copy">
+          <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>${C.ABOUT.map((a) => `
+          <p>${L(a, lang)}</p>`).join('')}
+          <p class="about-video" id="video"><a href="${VIDEO_PATH[lang]}">${L(C.ABOUT_VIDEO, lang).replace('{d}', dur || 'MP4')}</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="${p.id}" aria-labelledby="${p.id}-title">
+      <h2 class="section-title" id="${p.id}-title">${L(p.title, lang)}</h2>
+      <div class="path">
+        <div>
+          <h3>${L(P.expLabel, lang)}</h3>
+          <ol class="timeline">${P.timeline.map((it) => `
+            <li><span class="timeline-period">${L(it.period, lang).replace(' — ', '–')}</span><div><h4>${L(it.role, lang)}</h4><p>${L(it.text, lang)}</p></div></li>`).join('')}
           </ol>
         </div>
-        <div class="path-col" data-reveal>
-          <h3 class="sub-label mono">${L(P.eduLabel, lang)}</h3>
-          <ul class="edu-list">${edu}
+        <div>
+          <h3>${L(P.eduLabel, lang)}</h3>
+          <ul class="edu">${P.education.map((e) => `
+            <li><strong>${L(e.degree, lang)}</strong><span>${L(e.meta, lang)}</span></li>`).join('')}
           </ul>
         </div>
       </div>
     </section>`;
 }
 
-function docs(lang) {
-  const s = C.SECTIONS.docs;
-  const items = C.DOCS.items.map((d) => {
-    const links = d.links.map((l) => `<li>${extLink(l.href, L(l, lang, 'docs.links'), lang, { hreflang: 'pt-BR' })}</li>`).join('\n            ');
-    return `
-        <li class="doc-item" data-reveal>
-          <p class="doc-period mono">${L(d.period, lang)}</p>
-          <h3 class="doc-title">${L(d.title, lang)}</h3>
-          <p class="doc-desc">${L(d.text, lang)}</p>
-          <ul class="doc-links">
-            ${links}
-          </ul>
-        </li>`;
-  }).join('');
-  return `
-    <!-- ============ 06 — DOCUMENTOS PÚBLICOS ============ -->
-    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s, { note: L(C.DOCS.intro, lang) })}
-      <ol class="doc-list">${items}
-      </ol>
-    </section>`;
-}
-
-function pubs(lang) {
-  const s = C.SECTIONS.pubs;
-  const items = C.PUBS.map((p) => {
-    const titleLang = p.titleLang !== HTML_LANG[lang] ? ` lang="${p.titleLang}"` : '';
-    return `
-        <li class="pub-item">
-          <span class="pub-year mono">${p.year}</span>
-          <div class="pub-body">
-            <p class="pub-title"${titleLang}>“${p.title}”</p>
-            <p class="pub-meta">${L(p.meta, lang)}</p>
-            <p class="pub-doi">${extLink(`https://doi.org/${p.doi}`, `DOI ${p.doi}`, lang)}</p>
-          </div>
-        </li>`;
-  }).join('');
-  return `
-    <!-- ============ 07 — PUBLICAÇÕES ============ -->
-    <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s)}
-      <ol class="pub-list" data-reveal>${items}
-      </ol>
-    </section>`;
-}
-
-function faq(lang) {
+function faq(lang, onHome = true) {
   const s = C.SECTIONS.faq;
-  const items = C.FAQ.map((f) => `
-        <div class="faq-item" data-reveal>
-          <h3>${L(f.q, lang)}</h3>
-          <p>${L(f.a, lang)}</p>
-        </div>`).join('');
   return `
-    <!-- ============ 08 — PERGUNTAS ============ -->
     <section class="section" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s)}
-      <div class="faq-list">${items}
+      <h2 class="section-title" id="${s.id}-title">${L(s.title, lang)}</h2>
+      <div class="faq">${C.FAQ.map((f) => `
+        <div><h3>${L(f.q, lang)}</h3><p>${onHome ? L(f.a, lang) : fromHome(L(f.a, lang), lang)}</p></div>`).join('')}
       </div>
     </section>`;
 }
@@ -855,95 +779,203 @@ function faq(lang) {
 function contact(lang) {
   const s = C.SECTIONS.contact;
   const K = C.CONTACT;
-  const t = (v, w) => L(v, lang, w);
-  const PROFILE_HREFLANG = { lattes: 'pt-BR' }; // destino em português
-  const profiles = Object.entries(C.PROFILES)
-    .filter(([, href]) => href)
-    .map(([key, href]) => {
-      const p = K.profiles[key];
-      const hl = PROFILE_HREFLANG[key] ? ` hreflang="${PROFILE_HREFLANG[key]}"` : '';
-      return `
-        <li>
-          <a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${hl}>
-            <span class="link-label mono">${p.label}</span>
-            <span class="link-value">${extTail(t(p.value), lang)}</span>
-          </a>
-        </li>`;
-    }).join('');
+  const t = (v) => L(v, lang, 'CONTACT');
+  const profiles = Object.entries(C.PROFILES).filter(([, href]) => href)
+    .map(([key, href]) => `<li>${extLink(href, K.profiles[key].label, lang, { hreflang: undefined })}</li>`).join('\n        ');
   return `
-    <!-- ============ 09 — CONTATO ============ -->
-    <section class="section section-contact" id="${s.id}" aria-labelledby="${s.id}-title">
-      ${sectionHead(lang, s, { note: t(K.note) })}
-      <div class="contact-actions" data-reveal>
-        <a class="btn btn-primary" href="${C.SITE.whatsapp}" target="_blank" rel="noopener noreferrer">${t(K.whatsapp)}<span class="visually-hidden"> ${t(C.UI.external)}</span></a>
-        <a class="btn btn-ghost" href="mailto:${C.SITE.email}">${C.SITE.email}</a>
+    <section class="contact on-sea" id="${s.id}" aria-labelledby="${s.id}-title">
+      <div>
+        <h2 id="${s.id}-title">${t(s.title)}</h2>
+        <p class="contact-note">${t(K.note)}</p>
+        <p class="contact-actions">${whatsappBtn(lang, 'btn-salt', K.whatsapp)} <a class="btn btn-line" href="mailto:${C.SITE.email}">${C.SITE.email}</a></p>
       </div>
-
-      <div class="vcard" data-reveal>
-        <div class="vcard-code">
-          <img src="${t(K.qr)}" width="200" height="200" alt="${esc(t(K.qrAlt))}" loading="lazy" decoding="async">
-          <span class="vcard-scan" aria-hidden="true"></span>
-        </div>
-        <p class="vcard-caption mono">${t(K.qrCaption)}</p>
-        <p class="vcard-phone"><span class="mono">${t(K.phone.label)}</span> ${K.phone.display.replace(/ /g, '&nbsp;')}</p>
-        <a class="btn btn-ghost" href="${t(K.vcf)}" download>${t(K.saveContact)}</a>
+      <div class="vcard">
+        <img src="${t(K.qr)}" width="200" height="200" alt="${esc(t(K.qrAlt))}" loading="lazy" decoding="async">
+        <p class="vcard-save">${t(K.qrCaption)}, ${lang === 'pt' ? 'ou' : 'or'} <a href="${t(K.vcf)}" download>${lang === 'pt' ? 'baixe o cartão' : 'download the card'}</a>.</p>
+        <p class="vcard-phone">${K.phone.display.replace(/ /g, '&nbsp;')}</p>
       </div>
-
-      <ul class="contact-links" data-reveal>${profiles}
+      <ul class="profiles">
+        ${profiles}
       </ul>
-      <p class="contact-loc mono">${t(K.location)}</p>
     </section>`;
 }
 
-function footer(lang, mode = 'home') {
-  const sw = langSwitch(lang, mode);
-  const switchItem = `<li><a href="${sw.href}" hreflang="${sw.hreflang}" lang="${sw.lang}">${sw.footer}</a></li>`;
-  const links = mode === 'video'
-    ? `        <li><a href="${PAGE_PATH[lang]}">${L(C.VIDEO_PAGE.back, lang)}</a></li>
-        ${switchItem}`
-    : `        <li><a href="#video">${L(C.FOOTER.video, lang)}</a></li>
-        ${switchItem}
-        <li><a href="#topo">${L(C.FOOTER.top, lang)}</a></li>`;
-  return `  <footer class="site-footer">
-    <div class="footer-inner">
-      <p class="footer-name">${C.SITE.name}</p>
-      <p class="footer-meta mono">© ${C.SITE.year} ${C.SITE.fullName} · phellipe.eti.br</p>
-      <p class="footer-craft">${L(C.FOOTER.craft, lang)}</p>
-      <ul class="footer-links">
-${links}
-      </ul>
-    </div>
+function footer(lang, key) {
+  const sw = langSwitch(key, lang);
+  const items = [
+    key === 'home' ? `<a href="#topo">${L(C.FOOTER.top, lang)}</a>` : `<a href="${PAGE_PATH[lang]}">${L(C.VIDEO_PAGE.back, lang)}</a>`,
+    lang === 'pt' && key !== 'services' ? `<a href="${pathOf('services', 'pt')}">Serviços em Mossoró</a>` : '',
+    `<a href="${VIDEO_PATH[lang]}">${L(C.FOOTER.video, lang)}</a>`,
+    `<a href="${sw.href}" hreflang="${sw.hreflang}" lang="${sw.lang}">${sw.footer}</a>`,
+  ].filter(Boolean);
+  return `  <footer class="site-footer on-sea">
+    <p>© ${C.SITE.year} ${C.SITE.fullName}</p>
+    <ul class="footer-links">${items.map((i) => `<li>${i}</li>`).join('')}</ul>
   </footer>`;
 }
 
 const GENERATED = 'Gerado por tools/build.mjs a partir de src/content.mjs e styles.css. Não edite este arquivo: edite a fonte e rode `node tools/build.mjs`.';
 
-function page(lang) {
-  const transcript = transcriptFromVtt(lang);
-  // typo(): espaço inseparável depois de "nº", "p.", "No." etc. só no texto visível
-  const main = typo([
-    hero(lang), videoSection(lang, transcript), about(lang), services(lang), stack(lang),
-    work(lang), path(lang), docs(lang), pubs(lang), faq(lang), contact(lang),
-  ].join('\n'));
+function shell({ lang, key, headHtml, main, ld, bodyCls = '', mainCls = '' }) {
   return `<!doctype html>
 <!-- ${GENERATED} -->
 <html lang="${HTML_LANG[lang]}">
-${head(lang)}
-<body>
-${siteHeader(lang)}
+${headHtml}
+<body${bodyCls ? ` class="${bodyCls}"` : ''}>
+${siteHeader(lang, key)}
 
-  <main id="conteudo">
-${main}
+  <main id="conteudo"${mainCls ? ` class="${mainCls}"` : ''}>
+${typo(main)}
 
   </main>
 
-${footer(lang)}
+${footer(lang, key)}
 
-${jsonLd(lang)}
-  <script src="/script.js" defer></script>
+${ld}
+  <script src="/script.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
 `;
+}
+
+// ----------------------------------------------------------------- páginas ----
+function homePage(lang) {
+  const preload = `  <link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(max-width: 560px)" href="${HERO_SETS.tall('avif')}">
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(min-width: 560.02px)" imagesrcset="${HERO_SETS.wide('avif')}" imagesizes="100vw">`;
+  return shell({
+    lang, key: 'home', bodyCls: 'has-hero',
+    headHtml: head({
+      key: 'home', lang, title: L(C.META.title, lang), description: L(C.META.description, lang), ogType: 'profile', ...defaultOg(lang), preload,
+      extra: `
+  <meta property="profile:first_name" content="${esc(C.SITE.givenName)}">
+  <meta property="profile:last_name" content="${esc(C.SITE.familyName)}">`,
+    }),
+    main: [hero, work, clients, games, services, ufersa, about, faq, contact].map((f) => f(lang)).join('\n'),
+    ld: homeJsonLd(lang),
+  });
+}
+
+function casePage(id, lang) {
+  const K = C.CASES[id];
+  const t = (v) => L(v, lang, `CASES.${id}`);
+  const ids = Object.keys(C.CASES);
+  const next = ids[(ids.indexOf(id) + 1) % ids.length];
+  const phone = K.color === 'quanto-sobra';
+  const block = (b) => {
+    const shots = (b.shots || []).map((n) => picture(SHOTS[n], lang, { sizes: b.wide ? '92vw' : '(max-width: 820px) 45vw, 272px' })).join('\n          ');
+    return `
+      <section class="case-block${b.wide ? ' case-block-wide' : ''}">
+        <div><h2>${t(b.h)}</h2>${b.p.map((p) => `
+          <p>${t(p)}</p>`).join('')}</div>${shots ? `
+        <div class="case-shots">
+          ${shots}
+        </div>` : ''}
+      </section>`;
+  };
+  const links = K.links.map((l) => extLink(l.href, t(l), lang, { hreflang: l.hreflang })).join('\n        ');
+  const main = `
+    <article>
+      <header class="case-head case-${K.color}">
+        <div class="page-head">
+          <p class="case-name">${K.app.name}</p>
+          <h1 class="page-title">${t(K.h1)}</h1>
+          <p class="page-lede">${t(K.lede)}</p>
+          <p class="tank-links">${links}</p>
+        </div>
+        <div class="tank-shot shot${phone ? ' shot-phone' : ''}">${picture(SHOTS[K.hero], lang, { sizes: phone ? '(max-width: 820px) 70vw, 384px' : '(max-width: 820px) 95vw, 49vw', eager: true })}</div>
+      </header>${K.blocks.map(block).join('')}
+      <div class="case-end">
+        <p>${t(C.CASE_UI.tech)} ${K.tech}.</p>
+        <a href="${pathOf(next, lang)}">${t(C.CASE_UI.next)}: ${C.CASES[next].app.name}</a>
+        <a href="${PAGE_PATH[lang]}#trabalhos">${t(C.CASE_UI.back)}</a>
+      </div>
+    </article>
+${contact(lang)}`;
+  const url = urlOf(id, lang);
+  const app = {
+    '@type': 'SoftwareApplication', '@id': `${url}#app`, name: K.app.name, applicationCategory: K.app.category, operatingSystem: K.app.os,
+    url: K.app.url, description: t(K.description), inLanguage: 'pt-BR', creator: JOAO, ...(K.app.sameAs ? { sameAs: K.app.sameAs } : {}),
+  };
+  return shell({
+    lang, key: id, mainCls: 'inner',
+    headHtml: head({ key: id, lang, title: t(K.title), description: t(K.description), ogType: 'article', image: `/assets/social/og-${id}-${lang}-1200x630.jpg`, imageAlt: `${K.app.name}: ${t(K.h1)}` }),
+    main,
+    ld: innerJsonLd({ key: id, lang, title: t(K.title), description: t(K.description), crumb: K.app.name, mainEntity: { '@id': `${url}#app` }, extra: [app] }),
+  });
+}
+
+function recordsPage(lang) {
+  const R = C.RECORDS;
+  const t = (v) => L(v, lang, 'RECORDS');
+  const docs = C.DOCS.items.map((d) => `
+      <li class="doc"><p class="doc-period">${t(d.period)}</p><div class="doc-body">
+        <h3>${t(d.title)}</h3>
+        <p>${t(d.text)}</p>
+        <ul>${d.links.map((l) => `<li>${extLink(l.href, t(l), lang, { hreflang: 'pt-BR' })}</li>`).join('')}</ul>
+      </div></li>`).join('');
+  const pubs = C.PUBS.map((p) => `
+      <li class="doc"><p class="doc-period">${p.year}</p><div class="doc-body">
+        <h3${p.titleLang !== HTML_LANG[lang] ? ` lang="${p.titleLang}"` : ''}>${p.title}</h3>
+        <p>${t(p.meta)}</p>
+        <p>${extLink(`https://doi.org/${p.doi}`, `DOI ${p.doi}`, lang)}</p>
+      </div></li>`).join('');
+  const main = `
+    <header class="page-head">
+      <h1 class="page-title">${t(R.h1)}</h1>
+      <p class="page-lede">${t(C.DOCS.intro)}</p>
+    </header>
+    <section aria-labelledby="docs-title">
+      <h2 class="doc-group" id="docs-title">${t(C.SECTIONS.docs.title)}</h2>
+      <ol class="doc-list">${docs}
+      </ol>
+    </section>
+    <section aria-labelledby="publicacoes-title" id="publicacoes">
+      <h2 class="doc-group" id="publicacoes-title">${t(C.SECTIONS.pubs.title)}</h2>
+      <ol class="doc-list">${pubs}
+      </ol>
+    </section>
+${contact(lang)}`;
+  const articles = C.PUBS.map((p) => ({ '@type': p.book ? 'Chapter' : 'ScholarlyArticle', ...(p.book ? { isPartOf: { '@type': 'Book', name: p.book } } : {}), '@id': `https://doi.org/${p.doi}`, name: p.title, datePublished: p.year, inLanguage: p.titleLang, sameAs: `https://doi.org/${p.doi}`, author: JOAO }));
+  return shell({
+    lang, key: 'records', mainCls: 'inner',
+    headHtml: head({ key: 'records', lang, title: t(R.title), description: t(R.description), ...defaultOg(lang) }),
+    main,
+    ld: innerJsonLd({ key: 'records', lang, title: t(R.title), description: t(R.description), crumb: t(R.h1), extra: articles, type: 'CollectionPage' }),
+  });
+}
+
+function servicesPage() {
+  const S = C.SERVICES_PAGE;
+  const url = urlOf('services', 'pt');
+  const main = `
+    <header class="page-head">
+      <h1 class="page-title">${S.h1.pt}</h1>
+      <p class="page-lede">${S.lede.pt}</p>
+      <p class="hero-cta">${whatsappBtn('pt', '', C.CONTACT.whatsapp)} <a href="mailto:${C.SITE.email}">${C.SITE.email}</a></p>
+    </header>
+    <section class="section section-first" aria-labelledby="oferta-title">
+      <div class="services">
+        <h2 class="section-title" id="oferta-title">${C.SECTIONS.services.title.pt}</h2>
+        ${servicesList('pt', false)}
+      </div>
+    </section>
+    <section class="section" aria-labelledby="prova-title">
+      <h2 class="section-title" id="prova-title">${S.proofTitle.pt}</h2>
+      <p class="page-lede">${S.proof.pt}</p>
+    </section>
+${faq('pt', false)}
+${contact('pt')}`;
+  const service = {
+    '@type': 'Service', '@id': `${url}#servico`, name: S.title.pt, serviceType: 'Desenvolvimento de software sob medida', description: S.description.pt, url,
+    provider: JOAO, areaServed: [{ '@type': 'City', name: 'Mossoró', sameAs: 'https://www.wikidata.org/wiki/Q694845' }, { '@type': 'Country', name: 'Brasil' }],
+    availableChannel: { '@type': 'ServiceChannel', serviceUrl: C.SITE.whatsapp, servicePhone: { '@type': 'ContactPoint', telephone: C.SITE.phone, contactType: 'sales' } },
+  };
+  return shell({
+    lang: 'pt', key: 'services', mainCls: 'inner',
+    headHtml: head({ key: 'services', lang: 'pt', title: S.title.pt, description: S.description.pt, ...defaultOg('pt') }),
+    main,
+    ld: innerJsonLd({ key: 'services', lang: 'pt', title: S.title.pt, description: S.description.pt, crumb: 'Serviços', mainEntity: { '@id': `${url}#servico` }, extra: [service] }),
+  });
 }
 
 /** Página de exibição do vídeo (/video/, /en/video/): o vídeo é o conteúdo principal. */
@@ -951,148 +983,105 @@ function videoPage(lang) {
   const t = (v, w) => L(v, lang, w);
   const V = C.VIDEO_UI;
   const P = C.VIDEO_PAGE;
-  const K = C.CONTACT;
   const f = C.VIDEO.files[lang];
   const transcript = transcriptFromVtt(lang);
   const ready = videoReady(lang);
-  const download = ready ? `<a class="btn btn-ghost" href="${f.mp4}" download>${t(P.download)}</a>` : '';
-  const chapters = chaptersOf(lang)
-    .map((c) => `
-          <li><a href="?t=${c.t}" data-t="${c.t}"><span class="chapter-time mono">${clock(c.t)}</span><span class="chapter-name">${esc(c.name)}</span></a></li>`)
-    .join('');
-  const paras = transcript.paragraphs.map((p) => `        <p>${esc(p)}</p>`).join('\n');
-  const transcriptBlock = paras ? `
+  const chapters = chaptersOf(lang).map((c) => `
+          <li><a href="?t=${c.t}" data-t="${c.t}"><span class="chapter-time">${clock(c.t)}</span><span class="chapter-name">${esc(c.name)}</span></a></li>`).join('');
+  const paras = transcript.paragraphs.map((p) => `          <p>${esc(p)}</p>`).join('\n');
+  const main = `
+    <article class="watch"><div class="watch-wrap">
+      <h1 class="watch-title">${esc(t(C.VIDEO.name))}</h1>
+      <div class="video-frame">
+        <video id="video-apresentacao" controls playsinline preload="none" width="1280" height="720" poster="${f.poster}" data-watch aria-describedby="watch-intro">
+          <source src="${f.mp4}" type="video/mp4">
+          <track kind="captions" srclang="${HTML_LANG[lang]}" label="${t(V.trackLabel)}" src="${f.vtt}" default>
+          <p>${t(V.noVideo)}${ready ? ` <a href="${f.mp4}">${t(P.download)}</a>` : ''}</p>
+        </video>
+        <div class="video-fallback" role="status" data-msg="${esc(t(V.fallback))}"></div>
+      </div>
+      <p class="watch-intro" id="watch-intro">${t(P.intro)}</p>
+      <section class="watch-section" aria-labelledby="capitulos-title">
+        <h2 class="watch-h2" id="capitulos-title">${t(P.chaptersLabel)}</h2>
+        <ol class="chapters">${chapters}
+        </ol>
+      </section>${paras ? `
       <section class="watch-section" aria-labelledby="transcricao-title">
         <h2 class="watch-h2" id="transcricao-title">${t(P.transcriptLabel)}</h2>
         <div class="watch-transcript">
 ${paras}
         </div>
-      </section>` : '';
-  const main = typo(`
-    <article class="watch-wrap">
-      <h1 class="watch-title">${esc(t(C.VIDEO.name))}</h1>
-
-      <div class="video-player watch-player">
-        <div class="video-frame is-ready">
-          <video id="video-apresentacao" controls playsinline preload="none" width="1280" height="720" poster="${f.poster}" data-watch aria-describedby="watch-intro">
-            <source src="${f.mp4}" type="video/mp4">
-            <track kind="captions" srclang="${HTML_LANG[lang]}" label="${t(V.trackLabel)}" src="${f.vtt}" default>
-            <p>${t(V.noVideo)}${ready ? ` <a href="${f.mp4}">${t(P.download)}</a>` : ''}</p>
-          </video>
-          <div class="video-fallback" role="status" data-msg="${esc(t(V.fallback))}"></div>
-        </div>
-      </div>
-
-      <p class="watch-intro" id="watch-intro">${t(P.intro)}</p>
-
-      <section class="watch-section" aria-labelledby="capitulos-title">
-        <h2 class="watch-h2" id="capitulos-title">${t(P.chaptersLabel)}</h2>
-        <ol class="chapters">${chapters}
-        </ol>
-      </section>
-${transcriptBlock}
-
-      <p class="watch-links">${download ? `${download}\n        ` : ''}<a class="btn btn-ghost" href="${PAGE_PATH[lang]}">${t(P.back)}</a></p>
-
-      <section class="watch-section watch-contact" aria-labelledby="contato-title">
-        <h2 class="watch-h2" id="contato-title">${t(C.SECTIONS.contact.title)}</h2>
-        <p>${t(K.note)}</p>
-        <div class="contact-actions">
-          <a class="btn btn-primary" href="${C.SITE.whatsapp}" target="_blank" rel="noopener noreferrer">${t(K.whatsapp)}<span class="visually-hidden"> ${t(C.UI.external)}</span></a>
-          <a class="btn btn-ghost" href="mailto:${C.SITE.email}">${C.SITE.email}</a>
-        </div>
-      </section>
-    </article>`);
-  return `<!doctype html>
-<!-- ${GENERATED} -->
-<html lang="${HTML_LANG[lang]}">
-${videoHead(lang)}
-<body>
-${siteHeader(lang, 'video')}
-
-  <main id="conteudo" class="watch">${main}
-
-  </main>
-
-${footer(lang, 'video')}
-
-${videoJsonLd(lang, transcript)}
-  <script src="/script.js" defer></script>
-</body>
-</html>
-`;
+      </section>` : ''}
+      <p class="watch-links">${ready ? `<a class="btn btn-line" href="${f.mp4}" download>${t(P.download)}</a> ` : ''}<a class="btn btn-line" href="${PAGE_PATH[lang]}">${t(P.back)}</a></p>
+    </div></article>
+${contact(lang)}`;
+  const videoMeta = ready ? `
+  <meta property="og:video" content="${abs(f.mp4)}">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1280">
+  <meta property="og:video:height" content="720">` : '';
+  return shell({
+    lang, key: 'video',
+    headHtml: head({
+      key: 'video', lang, title: t(P.title), description: t(P.description), ogType: 'video.other', image: f.poster, imageAlt: t(P.posterAlt), imageSize: [1280, 720], extra: videoMeta,
+      preload: `  <link rel="preload" as="image" href="${f.poster}" fetchpriority="high">`,
+    }),
+    main,
+    ld: videoJsonLd(lang, transcript),
+  });
 }
 
 function notFound() {
   const N = C.NOT_FOUND;
-  const sw = C.UI.langSwitch.pt;
   return `<!doctype html>
 <!-- ${GENERATED} -->
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js')</script>
   <title>${esc(N.title)}</title>
   <meta name="description" content="${esc(N.description)}">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0A0B0E">
+  <meta name="theme-color" content="#f7fcfb">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${FONT}" as="font" type="font/woff2" crossorigin>
   <style>${CSS}</style>
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">${C.UI.skip.pt}</a>
-  <header class="site-header scrolled">
-    <nav class="nav" aria-label="${C.UI.navLabel.pt}">
-      <a class="brand" href="/">phellipe<span class="brand-accent">.eti.br</span></a>
-      <a class="lang-toggle" href="${sw.href}" hreflang="${sw.hreflang}" lang="${sw.lang}" aria-label="${sw.aria}">${sw.label}</a>
-    </nav>
-  </header>
+${siteHeader('pt', 'home').replace(/href="#(?!conteudo)([^"]+)"/g, 'href="/#$1"')}
 
   <main id="conteudo" class="notfound">
-    <p class="notfound-code mono">// erro 404</p>
-    <h1>${N.h1}</h1>
+    <h1 class="page-title">${N.h1}</h1>
     <p>${N.text}</p>
     <p lang="en">${N.textEn}</p>
     <div class="notfound-links">
-      <a class="btn btn-primary" href="/">${N.home}</a>
-      <a class="btn btn-ghost" href="/en/" hreflang="en" lang="en">${N.homeEn}</a>
-      <a class="btn btn-ghost" href="/#video">${N.video}</a>
+      <a class="btn" href="/">${N.home}</a>
+      <a class="btn btn-line" href="/en/" hreflang="en" lang="en">${N.homeEn}</a>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p class="footer-name">${C.SITE.name}</p>
-      <p class="footer-meta mono">© ${C.SITE.year} ${C.SITE.fullName} · phellipe.eti.br</p>
-    </div>
-  </footer>
+${footer('pt', 'records').replace(/href="\/en\/records\/"/, 'href="/en/"')}
+  <script src="/script.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
 `;
 }
 
 function sitemap() {
-  const alt = (urlOf) => ALTERNATES.map(([hl, l]) => `
-    <xhtml:link rel="alternate" hreflang="${hl}" href="${urlOf(l)}"/>`).join('');
-  const url = (lang) => `
-  <url>
-    <loc>${pageUrl(lang)}</loc>
-    <lastmod>${C.SITE.updated}</lastmod>${alt(pageUrl)}
-    <image:image>
-      <image:loc>${abs(C.SITE.photo.jpg)}</image:loc>
-    </image:image>
-  </url>`;
-  // Páginas do vídeo: a extensão de vídeo do Google só entra com o MP4 pronto e as datas preenchidas.
-  const videoUrl = (lang) => {
-    const f = C.VIDEO.files[lang];
-    const seconds = isoSeconds(videoDuration(lang));
-    const video = videoReady(lang) && seconds
-      ? `
+  const entry = (key, lang) => {
+    const alt = bilingual(key) ? ALTERNATES.map(([hl, l]) => `
+    <xhtml:link rel="alternate" hreflang="${hl}" href="${urlOf(key, l)}"/>`).join('') : '';
+    const images = {
+      home: [C.SITE.photo.jpg, '/assets/work/macau-1986.webp', ...TANKS.flatMap((t) => [...(t.shots || []), ...(t.strip || []).map((x) => x.shot)].map((s) => `/assets/work/${s.name}-${s.widths[s.widths.length - 1]}.webp`))],
+      ...Object.fromEntries(Object.entries(C.CASES).map(([id, c]) => [id, [c.hero, ...c.blocks.flatMap((b) => b.shots || [])].map((n) => `/assets/work/${n}-${SHOTS[n].widths[SHOTS[n].widths.length - 1]}.webp`)])),
+    }[key] || [];
+    let video = '';
+    if (key === 'video') {
+      const f = C.VIDEO.files[lang];
+      const seconds = isoSeconds(videoDuration(lang));
+      if (videoReady(lang) && seconds) video = `
     <video:video>
       <video:thumbnail_loc>${abs(f.poster)}</video:thumbnail_loc>
       <video:title>${esc(L(C.VIDEO.name, lang))}</video:title>
@@ -1100,19 +1089,27 @@ function sitemap() {
       <video:content_loc>${abs(f.mp4)}</video:content_loc>
       <video:duration>${seconds}</video:duration>
       <video:publication_date>${C.VIDEO.uploadDate}</video:publication_date>
-    </video:video>`
-      : '';
+    </video:video>`;
+    }
     return `
   <url>
-    <loc>${videoPageUrl(lang)}</loc>
-    <lastmod>${C.SITE.updated}</lastmod>${alt(videoPageUrl)}${video}
+    <loc>${urlOf(key, lang)}</loc>
+    <lastmod>${C.SITE.updated}</lastmod>${alt}${images.map((i) => `
+    <image:image><image:loc>${abs(i)}</image:loc></image:image>`).join('')}${video}
   </url>`;
   };
+  const urls = Object.keys(PAGES).flatMap((key) => LANGS.filter((l) => PAGES[key][l]).map((l) => entry(key, l))).join('');
+  const game = existsSync(join(ROOT, 'jogos/poker-saloon/index.html')) ? `
+  <url>
+    <loc>${ORIGIN}/jogos/poker-saloon/</loc>
+    <lastmod>${C.SITE.updated}</lastmod>
+    <image:image><image:loc>${ORIGIN}/assets/social/og-poker-saloon-1200x630.jpg</image:loc></image:image>
+  </url>` : '';
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">${url('pt')}${url('en')}${videoUrl('pt')}${videoUrl('en')}
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">${urls}${game}
 </urlset>
 `;
 }
@@ -1127,8 +1124,8 @@ function manifest() {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#0A0B0E',
-    theme_color: '#0A0B0E',
+    background_color: '#f7fcfb',
+    theme_color: '#0a1971',
     icons: [
       { src: '/assets/favicon-32.png', sizes: '32x32', type: 'image/png' },
       { src: '/assets/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
@@ -1165,17 +1162,21 @@ function checkLocalRefs(rel, html) {
 }
 
 console.log('build phellipe.eti.br');
-for (const lang of LANGS) {
-  const rel = lang === 'pt' ? 'index.html' : 'en/index.html';
-  const html = page(lang);
-  write(rel, html);
-  checkLocalRefs(rel, html);
-}
-for (const lang of LANGS) {
-  const rel = lang === 'pt' ? 'video/index.html' : 'en/video/index.html';
-  const html = videoPage(lang);
-  write(rel, html);
-  checkLocalRefs(rel, html);
+const RENDER = {
+  home: homePage,
+  video: videoPage,
+  records: recordsPage,
+  services: servicesPage,
+  ...Object.fromEntries(Object.keys(C.CASES).map((id) => [id, (lang) => casePage(id, lang)])),
+};
+for (const [key, render] of Object.entries(RENDER)) {
+  for (const lang of LANGS) {
+    if (!PAGES[key][lang]) continue;
+    const rel = `${PAGES[key][lang].slice(1)}index.html`;
+    const html = render(lang);
+    write(rel, html);
+    checkLocalRefs(rel, html);
+  }
 }
 write('404.html', notFound());
 write('sitemap.xml', sitemap());
@@ -1185,8 +1186,6 @@ write(`${C.SITE.indexNowKey}.txt`, C.SITE.indexNowKey);
 if (videoPlaceholdersPending()) {
   warnings.push('VIDEO.duration / VIDEO.uploadDate ainda são {{VIDEO_DURATION}} / {{VIDEO_UPLOAD_DATE}} (src/content.mjs).');
 }
-const pendingProfiles = ['linkedin', 'instagram', 'youtube'].filter((k) => !C.PROFILES[k]);
-if (pendingProfiles.length) console.log(`\ninfo: perfis ainda vazios em PROFILES: ${pendingProfiles.join(', ')}`);
 if (warnings.length) {
   console.log('\nPENDÊNCIAS:');
   for (const w of [...new Set(warnings)]) console.log(`  - ${w}`);

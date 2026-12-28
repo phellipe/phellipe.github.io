@@ -6,8 +6,8 @@
 // site.webmanifest e o arquivo de chave do IndexNow. Não edite esses arquivos à
 // mão: eles são sobrescritos a cada build.
 //
-// Regras de conteúdo: todo fato precisa ter fonte verificável; clientes sob NDA
-// não são nomeados. Strings podem conter HTML simples (<a>, <strong>, <cite>).
+// Regras de conteúdo: todo fato precisa ter fonte verificável; clientes
+// não são nomeados (trabalho confidencial). Strings podem conter HTML simples (<a>, <strong>, <cite>).
 // Todo item com { pt, en } precisa das duas línguas: o build falha se faltar.
 // =============================================================================
 
@@ -24,7 +24,7 @@ export const SITE = {
   // Datas em ISO 8601. `updated` vai para o <lastmod> do sitemap e para o
   // dateModified do JSON-LD: atualize quando o conteúdo principal mudar.
   created: { pt: '2026-05-18', en: '2026-10-09' },
-  updated: '2026-11-18',
+  updated: '2026-12-28',
   // Chave do IndexNow (Bing, Yandex, Seznam, Naver...). O build publica /<chave>.txt.
   indexNowKey: '259bd19e10d2ef81c4bec002e163d031',
   photo: { jpg: '/assets/joao-phellipe-640.jpg', width: 640, height: 640 },
@@ -84,10 +84,10 @@ export const META = {
     en: 'Remote senior software engineer in Brazil. IT Analyst at UFERSA, a federal university, since 2012; head of IT (2020–2024). Builds SaaS and custom software.',
   },
   ogImage: { pt: '/assets/social/og-pt-1200x630.jpg', en: '/assets/social/og-en-1200x630.jpg' },
-  // descreve o texto que está na imagem (docs/seo-rebuild/og/og.html)
+  // descreve a imagem gerada por docs/reforma-2026/social/gerar.mjs
   ogImageAlt: {
-    pt: 'João Phellipe, engenheiro de software sênior: 14+ anos em TI, ex-Superintendente de TIC da UFERSA e Mestre em Ciência da Computação',
-    en: 'João Phellipe, senior software engineer: 14+ years in IT, head of IT at UFERSA from 2020 to 2024 and M.Sc. in Computer Science',
+    pt: 'João Phellipe, engenheiro de software sênior, sobre a foto de satélite das salinas de Macau (RN)',
+    en: 'João Phellipe, senior software engineer, over a satellite photo of the salt works in Macau, Brazil',
   },
   ogLocale: { pt: 'pt_BR', en: 'en_US' },
   personDescription: {
@@ -99,8 +99,8 @@ export const META = {
     en: ['Senior software engineer', 'Information Technology Analyst at UFERSA'],
   },
   knowsAbout: {
-    pt: ['Engenharia de software', 'Desenvolvimento full-stack', 'TypeScript', 'React', 'React Native', 'Node.js', 'PostgreSQL', 'Row-Level Security', 'Assinatura digital ICP-Brasil', 'WebRTC', 'Agentes de IA', 'LGPD', 'Governança de TI', 'Java'],
-    en: ['Software engineering', 'Full-stack development', 'TypeScript', 'React', 'React Native', 'Node.js', 'PostgreSQL', 'Row-Level Security', 'ICP-Brasil digital signatures', 'WebRTC', 'AI agents', 'LGPD (Brazilian data protection law)', 'IT governance', 'Java'],
+    pt: ['Engenharia de software', 'Desenvolvimento full-stack', 'TypeScript', 'React', 'React Native', 'Node.js', 'PostgreSQL', 'Row-Level Security', 'Assinatura digital ICP-Brasil', 'WebRTC', 'Agentes de IA', 'LGPD', 'Governança de TI', 'Desenvolvimento de jogos', 'Java'],
+    en: ['Software engineering', 'Full-stack development', 'TypeScript', 'React', 'React Native', 'Node.js', 'PostgreSQL', 'Row-Level Security', 'ICP-Brasil digital signatures', 'WebRTC', 'AI agents', 'LGPD (Brazilian data protection law)', 'IT governance', 'Game development', 'Java'],
   },
   credentials: [
     { pt: 'Bacharelado em Ciência da Computação (UFERSA, 2010)', en: 'B.Sc. in Computer Science (UFERSA, 2010)' },
@@ -112,19 +112,19 @@ export const META = {
 export const UI = {
   skip: { pt: 'Pular para o conteúdo', en: 'Skip to content' },
   navLabel: { pt: 'Principal', en: 'Primary' },
-  menuOpen: { pt: 'Abrir menu', en: 'Open menu' },
+  menu: { pt: 'Menu', en: 'Menu' },
   nav: [
-    { href: '#sobre', pt: 'Sobre', en: 'About' },
-    { href: '#servicos', pt: 'Serviços', en: 'Services' },
     { href: '#trabalhos', pt: 'Trabalhos', en: 'Work' },
+    { href: '#jogos', pt: 'Jogos', en: 'Games' },
+    { href: '#servicos', pt: 'Serviços', en: 'Services' },
     { href: '#trajetoria', pt: 'Trajetória', en: 'Career' },
-    { href: '#documentos', pt: 'Documentos', en: 'Records' },
+    { page: 'records', pt: 'Documentos', en: 'Records' },
     { href: '#contato', pt: 'Contato', en: 'Contact' },
   ],
   // link para a OUTRA língua
   langSwitch: {
-    pt: { href: '/en/', hreflang: 'en', lang: 'en', label: 'EN', aria: 'EN — English version', footer: 'English version' },
-    en: { href: '/', hreflang: 'pt-BR', lang: 'pt-BR', label: 'PT', aria: 'PT — versão em português', footer: 'Versão em português' },
+    pt: { href: '/en/', hreflang: 'en', lang: 'en', label: 'EN', aria: 'EN, English version', footer: 'English version' },
+    en: { href: '/', hreflang: 'pt-BR', lang: 'pt-BR', label: 'PT', aria: 'PT, versão em português', footer: 'Versão em português' },
   },
   external: { pt: '(abre em nova aba)', en: '(opens in a new tab)' },
   inPortuguese: { pt: '', en: ' (in Portuguese)' },
@@ -132,49 +132,36 @@ export const UI = {
 
 // -------------------------------------------------------------------- hero ----
 export const HERO = {
-  role: { pt: 'engenheiro de software sênior', en: 'senior software engineer' },
+  role: { pt: 'Engenheiro de software sênior', en: 'Senior software engineer' },
   statement: {
-    pt: 'Construo o produto inteiro, do banco de dados ao app na mão do usuário.',
-    en: 'I build the whole product, from the database to the app in your users’ hands.',
+    pt: 'Desenvolvo sistemas sob medida para empresas e opero meus próprios produtos, de Mossoró (RN) para todo o Brasil.',
+    en: 'I build custom software for businesses and run my own products, working remotely from Mossoró, Brazil.',
   },
-  focus: { pt: 'foco', en: 'focus' },
-  typed: {
-    pt: ['saúde', 'SaaS', 'finanças', 'agentes de IA', 'educação', 'setor público'],
-    en: ['healthcare', 'SaaS', 'finance', 'AI agents', 'education', 'public sector'],
+  ctaContact: { pt: 'Chamar no WhatsApp', en: 'Message me on WhatsApp' },
+  ctaWork: { pt: 'Ver os trabalhos', en: 'See the work' },
+  imageAlt: {
+    pt: 'Litoral de Macau, no Rio Grande do Norte, visto por satélite: mar azul, faixa de areia branca e os tanques retangulares das salinas',
+    en: 'The coast of Macau, in Rio Grande do Norte, Brazil, seen from a satellite: blue sea, a strip of white sand and the rectangular ponds of the salt works',
   },
-  sub: {
-    pt: 'Sou Analista de TI da UFERSA desde 2012 e fui Superintendente de TIC da universidade de 2020 a 2024. Em paralelo, crio produtos SaaS e desenvolvo sistemas sob medida para empresas.',
-    en: 'I’ve been an IT Analyst at UFERSA, a Brazilian federal university, since 2012, and I was its Superintendent of ICT (head of IT) from 2020 to 2024. Alongside that, I build SaaS products and custom software for companies.',
+  credit: {
+    pt: 'Salinas de Macau, no litoral do RN. Imagem do satélite CBERS-4, <a href="https://commons.wikimedia.org/wiki/File:Macau,_Brazil,_on_a_CBERS4_MUX_image.jpg">INPE</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br">CC BY-SA 2.0</a>, recortada.',
+    en: 'Salt works in Macau, on the coast of Rio Grande do Norte. CBERS-4 satellite image, <a href="https://commons.wikimedia.org/wiki/File:Macau,_Brazil,_on_a_CBERS4_MUX_image.jpg">INPE</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.en">CC BY-SA 2.0</a>, cropped.',
   },
-  ctaWork: { pt: 'Ver trabalhos', en: 'View work' },
-  ctaContact: { pt: 'Falar comigo', en: 'Get in touch' },
-  portraitAlt: {
-    pt: 'João Phellipe, engenheiro de software, de óculos e blazer preto, sorrindo em retrato de estúdio',
-    en: 'João Phellipe, software engineer, wearing glasses and a black blazer, smiling in a studio portrait',
-  },
-  available: { pt: 'disponível para projetos', en: 'available for projects' },
-  statsLabel: { pt: 'Resumo', en: 'Summary' },
-  // `num` pode ser uma string comum ou { pt, en }
-  stats: [
-    { num: '14', plus: true, pt: 'anos em TI', en: 'years in IT' },
-    { num: '2020–24', pt: 'Superintendente de TIC da UFERSA', en: 'Head of IT at UFERSA' },
-    { num: { pt: 'Mestre', en: 'M.Sc.' }, pt: 'em Ciência da Computação', en: 'in Computer Science' },
-  ],
 };
 
 // ----------------------------------------------------------- títulos (H2) ----
 export const SECTIONS = {
-  video: { id: 'video', num: '00', kicker: { pt: 'Vídeo', en: 'Video' }, title: { pt: 'Meu trabalho em vídeo.', en: 'My work in a short video.' } },
-  // .nowrap: evita a quebra depois de "ex-" (o CSS a libera em telas estreitas)
-  about: { id: 'sobre', num: '01', kicker: { pt: 'Sobre', en: 'About' }, title: { pt: 'Engenheiro full-stack, <span class="nowrap">ex-Superintendente</span> de&nbsp;TIC.', en: 'Full-stack engineer, former head of&nbsp;IT.' } },
-  services: { id: 'servicos', num: '02', kicker: { pt: 'Serviços', en: 'Services' }, title: { pt: 'O que eu faço.', en: 'What I do.' } },
-  stack: { id: 'stack', num: '03', kicker: { pt: 'Stack', en: 'Stack' }, title: { pt: 'O que eu uso para construir.', en: 'What I build with.' } },
-  work: { id: 'trabalhos', num: '04', kicker: { pt: 'Trabalhos', en: 'Work' }, title: { pt: 'Produtos, clientes e setor público.', en: 'Products, clients and the public sector.' } },
-  path: { id: 'trajetoria', num: '05', kicker: { pt: 'Trajetória', en: 'Career' }, title: { pt: 'Desde 2012, entre código e gestão.', en: 'Code and management, since 2012.' } },
-  docs: { id: 'documentos', num: '06', kicker: { pt: 'Documentos', en: 'Records' }, title: { pt: 'Documentos públicos.', en: 'Public records.' } },
-  pubs: { id: 'publicacoes', num: '07', kicker: { pt: 'Publicações', en: 'Publications' }, title: { pt: 'Publicações e pesquisa.', en: 'Publications and research.' } },
-  faq: { id: 'perguntas', num: '08', kicker: { pt: 'Perguntas', en: 'FAQ' }, title: { pt: 'Perguntas frequentes.', en: 'Frequently asked questions.' } },
-  contact: { id: 'contato', num: '09', kicker: { pt: 'Contato', en: 'Contact' }, title: { pt: 'Tem um sistema para tirar do papel?', en: 'Need something built?' } },
+  work: { id: 'trabalhos', title: { pt: 'Produtos que criei', en: 'Products I created' } },
+  clients: { id: 'clientes', title: { pt: 'Sistemas para clientes', en: 'Client projects' } },
+  games: { id: 'jogos', title: { pt: 'Jogos', en: 'Games' } },
+  ufersa: { id: 'ufersa', title: { pt: 'Na UFERSA desde 2012', en: 'At UFERSA since 2012' } },
+  services: { id: 'servicos', title: { pt: 'O que você pode me pedir', en: 'What you can hire me for' } },
+  about: { id: 'sobre', title: { pt: 'Sobre mim', en: 'About me' } },
+  path: { id: 'trajetoria', title: { pt: 'Trajetória', en: 'Career' } },
+  docs: { id: 'documentos', title: { pt: 'Documentos públicos', en: 'Public records' } },
+  pubs: { id: 'publicacoes', title: { pt: 'Publicações', en: 'Publications' } },
+  faq: { id: 'perguntas', title: { pt: 'Perguntas frequentes', en: 'Frequently asked questions' } },
+  contact: { id: 'contato', title: { pt: 'Vamos conversar sobre o seu projeto?', en: 'Let’s talk about your project' } },
 };
 
 // ------------------------------------------------------------------- vídeo ----
@@ -215,8 +202,8 @@ export const VIDEO_PAGE = {
     en: 'Under two minutes with the systems I built or helped build: my own products, client projects and systems at UFERSA, a Brazilian federal university. All screens use mock data, and client brands are hidden. The film was built in code with React, Remotion and Three.js. Voices, music and avatar were generated with AI.',
   },
   posterAlt: {
-    pt: 'Pôster do vídeo: retrato de João Phellipe na tela de um celular, entre telas de sistemas, com o texto "Engenheiro de software sênior" e "Vídeo de apresentação"',
-    en: 'Video poster: a portrait of João Phellipe on a phone screen, among system screens, with the text "Senior software engineer" and "Introduction video"',
+    pt: 'Pôster do vídeo: retrato de João Phellipe ao lado do nome e do cargo, engenheiro de software sênior',
+    en: 'Video poster: a portrait of João Phellipe next to his name and title, senior software engineer',
   },
   chapters: {
     pt: [
@@ -251,276 +238,358 @@ export const VIDEO_PAGE = {
 // ------------------------------------------------------------------- sobre ----
 export const ABOUT = [
   {
-    pt: 'Sou João Phellipe de Freitas Pinto, engenheiro de software e desenvolvedor full-stack em Mossoró (RN), bacharel em Ciência da Computação pela UFERSA (2010) e mestre em Ciência da Computação pelo programa associado UERN/UFERSA (2013). Hoje sou doutorando em Educação e pesquiso a interface entre inteligência artificial, tecnologias digitais e educação.',
-    en: 'I’m João Phellipe de Freitas Pinto, a software engineer and full-stack developer based in Mossoró, in the state of Rio Grande do Norte, Brazil. I hold a B.Sc. in Computer Science from UFERSA (2010) and an M.Sc. in Computer Science from the joint UERN/UFERSA graduate program (2013). I’m currently a doctoral student in Education, researching the interface between artificial intelligence, digital technologies and education.',
+    pt: 'Sou João Phellipe de Freitas Pinto. Trabalho com TI desde 2012, moro em Mossoró (RN) e divido meu tempo entre a universidade, clientes e produtos próprios. Fiz graduação e mestrado em Ciência da Computação.',
+    en: 'I’m João Phellipe de Freitas Pinto. I have worked in IT since 2012, live in Mossoró, Brazil, and split my time between the university, clients and my own products. I hold a B.Sc. and an M.Sc. in Computer Science.',
   },
   {
-    pt: 'Entrei na UFERSA por concurso público em 2012, como Analista de Tecnologia da Informação. Na Divisão de Sistemas Computacionais da SUTIC, trabalho com os sistemas integrados de gestão da universidade, como o SIGAA e o SIPAC: código Java legado que mantenho e evoluo com a equipe. De 2020 a 2024, como Superintendente de TIC, respondi pela TI dos quatro campi: infraestrutura, sistemas, governança, segurança da informação e equipes.',
-    en: 'I joined UFERSA in 2012 as an Information Technology Analyst, through a competitive civil-service exam. In SUTIC’s Computer Systems Division (SUTIC is the university’s IT department), I work on UFERSA’s integrated management systems, such as SIGAA and SIPAC: legacy Java code that I maintain and extend with the team. From 2020 to 2024, as Superintendent of ICT, I was responsible for IT across the university’s four campuses: infrastructure, systems, governance, information security and staff.',
-  },
-  {
-    pt: 'É essa bagagem de arquitetura e gestão que levo para produtos full-stack em monorepos TypeScript: React e React Native na interface, Node.js e PostgreSQL por trás, Docker e CI/CD para colocar tudo em produção. Já resolvi o que costuma travar equipes: vídeo em tempo real com WebRTC e Jitsi em infraestrutura própria, assinatura digital ICP-Brasil, sistemas multi-tenant isolados com Row-Level Security no PostgreSQL, apps offline-first e um agente de IA atendendo clientes reais no WhatsApp.',
-    en: 'That architecture and management background is what I bring to full-stack products in TypeScript monorepos: React and React Native on the front end, Node.js and PostgreSQL on the back end, Docker and CI/CD to ship it. I’ve solved the problems that tend to stall teams: real-time video with WebRTC and Jitsi on self-hosted infrastructure, ICP-Brasil digital signatures (Brazil’s national public-key infrastructure), multi-tenant systems isolated with PostgreSQL Row-Level Security, offline-first apps and an AI agent serving real customers on WhatsApp.',
-  },
-  {
-    pt: 'Nas horas vagas, mantenho o River Assault, um shooter vertical inspirado no clássico River Raid, escrito em C99 com SDL2, com rio procedural, cinco biomas e mixer de áudio próprio.',
-    en: 'In my spare time, I work on River Assault, a vertical shooter inspired by the classic River Raid. It’s written in C99 with SDL2 and features a procedurally generated river, five biomes and a custom audio mixer.',
+    pt: 'Hoje faço doutorado em Educação e pesquiso como a inteligência artificial e as tecnologias digitais entram na sala de aula.',
+    en: 'I’m now a doctoral student in Education, researching how artificial intelligence and digital technologies enter the classroom.',
   },
 ];
+export const ABOUT_VIDEO = { pt: 'Ver a apresentação em vídeo ({d})', en: 'Watch the video introduction ({d})' };
+export const PORTRAIT_ALT = {
+  pt: 'João Phellipe, de óculos e blazer preto, sorrindo em retrato de estúdio',
+  en: 'João Phellipe, wearing glasses and a black blazer, smiling in a studio portrait',
+};
+
+// --------------------------------------------------------------- trabalhos ----
+// Cada item de `tanks` é um "tanque" da página: cor do produto + tela real.
+//   shots: nome do arquivo em assets/work (sem largura), larguras geradas,
+//          proporção (w/h da maior largura) e texto alternativo.
+//   ld.role: 'creator' (produto dele) | 'contributor' (cliente / institucional)
+// `rows` são os trabalhos em lista, sem tela.
+export const WORK = {
+  listName: { pt: 'Trabalhos de João Phellipe', en: 'Work by João Phellipe' },
+  note: { pt: 'As telas são dos próprios sistemas, com dados de demonstração. No Noitar, os lugares e os eventos são reais.', en: 'The screens come from the products themselves, which are in Portuguese, and show demo data. In Noitar, the venues and events are real.' },
+  tanks: [
+    {
+      id: 'maintenance',
+      title: 'Maintenance',
+      status: { pt: 'No ar, em piloto num hospital', en: 'Live, being piloted at a hospital' },
+      text: {
+        pt: 'Manutenção para hospitais e clínicas: equipamentos médicos e odontológicos, climatização e infraestrutura. Cada aparelho tem uma etiqueta com QR code: quem percebe o defeito aponta a câmera e abre o chamado, sem login e sem instalar nada. O gestor acompanha prazos, preventivas e calibrações no painel.',
+        en: 'Maintenance for hospitals and clinics: medical and dental equipment, air conditioning and building systems. Every device carries a QR-code label: whoever notices a fault points a phone at it and opens a ticket, with no login and nothing to install. Managers follow deadlines, preventive maintenance and calibrations on a dashboard.',
+      },
+      tech: 'React (PWA), Node.js, PostgreSQL, Docker',
+      casePage: 'maintenance',
+      links: [{ href: 'https://maintenance.app.br/ajuda/index.html', pt: 'Central de ajuda do produto', en: 'Product help center', hreflang: 'pt-BR' }],
+      shots: [{ name: 'maintenance-dashboard', widths: [900, 1440], w: 1440, h: 900, alt: { pt: 'Painel do gestor no Maintenance, com os chamados separados por prazo em faixas vermelha, laranja, amarela e verde', en: 'The Maintenance manager dashboard, with tickets sorted by deadline into red, orange, yellow and green bands' } }],
+      ld: { role: 'creator', url: 'https://maintenance.app.br/' },
+    },
+    {
+      id: 'maintenance-campo',
+      part: true,
+      steps: [
+        { shot: { name: 'maintenance-chamado', widths: [480, 780], w: 780, h: 1688, alt: { pt: 'Tela de abertura de chamado de uma incubadora neonatal, com botões para o tipo de defeito', en: 'Ticket screen for a neonatal incubator, with buttons for the type of fault' } }, text: { pt: 'Quem vê o defeito abre o chamado pelo QR code.', en: 'Whoever sees the fault opens a ticket from the QR code.' } },
+        { shot: { name: 'maintenance-fila', widths: [480, 780], w: 780, h: 1688, alt: { pt: 'Fila do técnico, com os chamados fora do prazo no topo, sobre fundo vermelho', en: 'The technician’s queue, with overdue tickets at the top on a red background' } }, text: { pt: 'Na fila do técnico, o que venceu aparece no topo.', en: 'In the technician’s queue, overdue tickets come first.' } },
+        { shot: { name: 'maintenance-salvo', widths: [480, 780], w: 780, h: 992, alt: { pt: 'Aviso “Salvo no aparelho”: o serviço será enviado quando a conexão voltar', en: '“Saved on this device” notice: the work order will be sent when the connection returns' } }, text: { pt: 'Sem internet, o serviço fica salvo no aparelho e é enviado depois.', en: 'With no connection, the work order is saved on the phone and sent later.' } },
+      ],
+    },
+    {
+      id: 'maintenance-tv',
+      part: true,
+      cover: true,
+      caption: { pt: 'Na TV da oficina, os chamados vencidos aparecem em vermelho.', en: 'On the workshop TV, overdue tickets show in red.' },
+      shots: [{ name: 'maintenance-tv', widths: [800, 1440], w: 1440, h: 810, alt: { pt: 'Painel de TV do Maintenance com faixas grandes: SLA estourado, urgente, normal e em andamento', en: 'The Maintenance TV board with large bands for overdue, urgent, normal and in-progress tickets' } }],
+    },
+    {
+      id: 'quanto-sobra',
+      title: 'Quanto Sobra',
+      status: { pt: 'No Google Play', en: 'On Google Play' },
+      text: {
+        pt: 'App de finanças pessoais que mostra quanto sobra no mês e quanto dá para gastar por dia. Lê o QR code da nota fiscal e, depois do primeiro acesso, funciona sem internet. O projeto tem 7.593 testes automatizados.',
+        en: 'A personal finance app that shows how much is left this month and how much you can spend per day. It reads the QR code on Brazilian receipts and, after the first sign-in, works offline. The project has 7,593 automated tests.',
+      },
+      tech: 'React Native, Expo, SQLite, Supabase',
+      casePage: 'quanto-sobra',
+      links: [
+        { href: 'https://play.google.com/store/apps/details?id=com.quantosobra', pt: 'Google Play', en: 'Google Play' },
+        { href: 'https://quantosobra.app.br/', pt: 'quantosobra.app.br', en: 'quantosobra.app.br', hreflang: 'pt-BR' },
+      ],
+      shots: [{ name: 'quanto-sobra-inicio', widths: [480, 780], w: 780, h: 1695, alt: { pt: 'Início do Quanto Sobra: sobram R$ 1.525,30 em dezembro, ou R$ 95,33 por dia', en: 'Quanto Sobra home screen: R$ 1,525.30 left in December, or R$ 95.33 per day' } }],
+      ld: { role: 'creator', url: 'https://quantosobra.app.br/', sameAs: 'https://play.google.com/store/apps/details?id=com.quantosobra' },
+    },
+    {
+      id: 'quanto-sobra-simulador',
+      part: true,
+      caption: { pt: '“Posso comprar isso?” O simulador responde com a sobra do mês, à vista ou em parcelas.', en: '“Can I buy this?” See what paying in full or in installments does to this month’s budget.' },
+      shots: [{ name: 'quanto-sobra-simulador', widths: [480, 780], w: 780, h: 1387, alt: { pt: 'Simulador do Quanto Sobra: uma compra de R$ 240 em 3 vezes aperta o mês', en: 'Quanto Sobra simulator: a R$ 240 purchase in three installments makes the month tight' } }],
+    },
+    {
+      id: 'insta-ofertas',
+      title: 'Insta Ofertas',
+      status: { pt: 'Aberto a todos, sem cadastro', en: 'Open to everyone, no sign-up' },
+      text: {
+        pt: 'O mercado cola a lista de preços e recebe cartazes para a impressora A4, encartes para as redes e vídeos. A prévia e o arquivo final saem do mesmo motor de desenho, então a loja imprime o que viu na tela. Há também uma versão ligada ao ERP de uma distribuidora.',
+        en: 'A grocery store pastes its price list and gets posters for an A4 printer, flyers for social media and videos. The preview and the final file come from the same rendering engine, so the store prints what it saw on screen. There is also a version connected to a distributor’s ERP.',
+      },
+      tech: 'React, Node.js, SVG, FFmpeg',
+      links: [{ href: 'https://insta-ofertas.onrender.com/', pt: 'Testar o Insta Ofertas', en: 'Try Insta Ofertas', hreflang: 'pt-BR' }],
+      shots: [{ name: 'insta-ofertas-encarte', widths: [800, 1200, 1920], w: 1920, h: 1200, alt: { pt: 'Insta Ofertas: a lista de preços à esquerda e o encarte pronto à direita', en: 'Insta Ofertas: the price list on the left and the finished flyer on the right' } }],
+      ld: { role: 'creator', url: 'https://insta-ofertas.onrender.com/' },
+    },
+    {
+      id: 'autopark',
+      title: 'Autopark',
+      status: { pt: 'Software pronto, em fase de hardware', en: 'Software complete, now in the hardware phase' },
+      text: {
+        pt: 'Estacionamento sem caixa: o motorista entra, paga e sai com ticket de QR code, código no app, NFC ou leitura da placa. Se o servidor não responder em 1,5 segundo, o controlador da pista aplica as mesmas regras localmente. A placa acima é de uma demonstração feita sem internet.',
+        en: 'Parking without a cashier: drivers enter, pay and leave with a QR-code ticket, a code in the app, NFC or license-plate reading. If the server does not answer within 1.5 seconds, the lane controller applies the same rules locally. The sign above comes from a demo run with no internet connection.',
+      },
+      tech: 'NestJS, Next.js, Expo, PostgreSQL',
+      shots: [{ name: 'autopark-saida', widths: [800, 1440], w: 1440, h: 810, alt: { pt: 'Tela da pista de saída, no estilo de placa de trânsito: “Pagamento confirmado. Pode avançar. Boa viagem!”', en: 'Exit lane screen styled as a green road sign, in Portuguese: “Payment confirmed. Go ahead. Have a good trip!”' } }],
+      ld: { role: 'creator' },
+    },
+    {
+      id: 'mobilidade',
+      title: 'Mobilidade Frota',
+      status: { pt: 'Em demonstração', en: 'At the demo stage' },
+      text: {
+        pt: 'Frota para empresas e órgãos públicos, com central web e apps de passageiro e motorista. O sistema impede que o mesmo carro seja reservado para duas viagens ao mesmo tempo.',
+        en: 'Fleet management for companies and public bodies, with a web dispatch dashboard and apps for passengers and drivers. It prevents the same car from being booked for two trips at once.',
+      },
+      tech: 'NestJS, PostgreSQL, Redis, Expo',
+      shots: [{ name: 'mobilidade-chamada', widths: [480, 780], w: 780, h: 1696, alt: { pt: 'App do motorista com uma nova chamada: mapa, rota de 7,1 km e contagem para aceitar', en: 'Driver app with an incoming request: map, 7.1 km route and a countdown to accept' } }],
+      ld: { role: 'creator' },
+    },
+    {
+      id: 'noitar',
+      title: 'Noitar',
+      status: { pt: 'Ainda não lançado', en: 'Not launched yet' },
+      text: {
+        pt: 'Guia da noite de Mossoró e região em que tudo depende da hora. Arraste o relógio das 18h às 6h e mudam o mapa, a lista e as sugestões. Lugar sem horário conhecido aparece assim, “sem horário”, em vez de fechado.',
+        en: 'A nightlife guide to the Mossoró region where everything depends on the time. Drag the clock from 6 p.m. to 6 a.m. and the map, the list and the suggestions change. Places with unknown hours are labeled that way instead of being shown as closed.',
+      },
+      tech: 'Next.js, WebGL2, Expo, NestJS, PostgreSQL',
+      shots: [{ name: 'noitar-mapa', widths: [800, 1280], w: 1280, h: 800, alt: { pt: 'Noitar às 22h: mapa de Mossoró com os lugares acesos por bairro e a régua de horas da noite embaixo', en: 'Noitar at 10 p.m.: a map of Mossoró with venues lit up by neighborhood and a timeline from 6 p.m. to 6 a.m. below' } }],
+      ld: { role: 'creator' },
+    },
+    {
+      id: 'nautra-rh',
+      title: 'Nautra RH',
+      status: { pt: 'MVP, em piloto local', en: 'MVP, in a local pilot' },
+      text: {
+        pt: 'Recrutamento, escalas e departamento pessoal para óleo e gás. Quando um currículo traz uma instrução escondida para enganar a IA, o sistema isola a linha, mostra a evidência e deixa a decisão com o RH.',
+        en: 'Recruiting, shift schedules and personnel for oil and gas. When a résumé hides an instruction meant to trick the AI, the system isolates that line, shows the evidence and leaves the decision to HR.',
+      },
+      tech: 'NestJS, Next.js, PostgreSQL, Qwen3 local',
+      shots: [{ name: 'nautra-integridade', widths: [560], w: 560, h: 800, alt: { pt: 'Alerta do Nautra RH: possível manipulação da IA, com a linha do currículo que pedia para ignorar as instruções', en: 'Nautra RH alert, in Portuguese: possible AI manipulation, quoting the résumé line that asked to ignore the instructions' } }],
+      ld: { role: 'creator' },
+    },
+  ],
+  // tanque de texto, no fim da colcha
+  others: {
+    title: { pt: 'Outros projetos', en: 'Other projects' },
+    items: [
+      { id: 'razao', title: 'Razão', text: { pt: 'ERP financeiro para pequenas e médias empresas, com isolamento por Row-Level Security e leitura do extrato de dez bancos.', en: 'A financial ERP for small and mid-sized companies, with Row-Level Security isolation and statement import for ten banks.' }, ld: { role: 'creator' } },
+      { id: 'prontvet', title: 'ProntVet', text: { pt: 'Prontuário eletrônico veterinário, com exames, faixas de referência e portal do tutor.', en: 'A veterinary health record, with lab results, reference ranges and a pet-owner portal.' }, ld: { role: 'creator' } },
+      { id: 'extrajobs', title: 'Extrajobs', text: { pt: 'Marketplace de serviços com propostas, avaliações nos dois sentidos e chat em tempo real.', en: 'A services marketplace with proposals, two-way reviews and real-time chat.' }, ld: { role: 'creator' } },
+    ],
+  },
+  // seção própria. `strip` é uma sequência de telas com legenda, lado a lado.
+  games: {
+    note: {
+      pt: 'Três projetos pessoais, do C puro ao Unity. As telas do Poker Saloon e do River Assault saíram dos jogos rodando.',
+      en: 'Three personal projects, from plain C to Unity. The Poker Saloon and River Assault screens were captured from the running games.',
+    },
+    tanks: [
+      {
+        id: 'wing-5',
+        title: 'WING-5',
+        status: { pt: 'Campanha jogável no Windows, ainda não lançada', en: 'Playable campaign on Windows, not released yet' },
+        text: {
+          pt: 'Jogo de ação em dez missões: seis voos, três incursões a pé e a luta final no comando de um robô gigante. São cinco pilotos, cada um com o próprio epílogo. A cadência de tiro é a mesma a 30, 60, 120 ou 144 quadros por segundo, e testes automatizados conferem isso.',
+          en: 'An action game in ten missions: six flights, three on foot and a final battle at the controls of a giant robot. There are five pilots, each with an epilogue of their own. The rate of fire is the same at 30, 60, 120 or 144 frames per second, and automated tests check it.',
+        },
+        tech: 'Unity 6, C#',
+        credit: { pt: 'Imagem: arte da abertura do jogo, gerada com IA.', en: 'Image: the game’s opening art, generated with AI.' },
+        shots: [{ name: 'wing5-abertura', widths: [800, 1200, 1672], w: 1672, h: 941, alt: { pt: 'Arte de abertura do WING-5: um caça azul e dourado voa sobre a mata, com rios, cachoeiras e o sol entre as nuvens', en: 'WING-5 opening art: a blue and gold fighter jet flies over a rainforest with rivers, waterfalls and the sun behind the clouds' } }],
+        ld: { role: 'creator', type: 'VideoGame', platform: 'Windows' },
+      },
+      {
+        id: 'poquer',
+        title: 'Poker Saloon',
+        status: { pt: 'Roda no navegador, até sem internet', en: 'Runs in the browser, even offline' },
+        text: {
+          pt: 'Texas Hold’em em 3D contra cinco rivais, com campanha, duelos e oito baralhos. No all-in, a chance de vitória é calculada só com as cartas abertas, sem revelar o que ainda está no baralho. As ilustrações foram geradas por IA e as vozes são sintéticas.',
+          en: 'Texas Hold’em in 3D against five rivals, with a campaign, duels and eight decks. On an all-in, the odds are computed from the face-up cards only, so nothing left in the deck is given away. The illustrations were AI-generated and the voices are synthetic.',
+        },
+        tech: 'JavaScript, Three.js, Web Audio',
+        shots: [{ name: 'poquer-mesa', widths: [1000, 1600], w: 1600, h: 900, alt: { pt: 'Mesa do Poker Saloon: cinco rivais em 3D num bar de velho oeste, as cinco cartas abertas e um par de dez na mão', en: 'The Poker Saloon table: five 3D rivals in a Wild West bar, all five community cards face up and a pair of tens in hand' } }],
+        play: { href: '/jogos/poker-saloon/', pt: 'Jogar agora', en: 'Play now (in Portuguese)' },
+        ld: { role: 'creator', type: 'VideoGame', platform: 'Web', url: 'https://phellipe.eti.br/jogos/poker-saloon/' },
+      },
+      {
+        id: 'poquer-filme',
+        part: true,
+        cover: true,
+        caption: { pt: 'A história também pode ser assistida: um filme interativo em dez capítulos, com dois finais.', en: 'You can also watch the story: an interactive film in ten chapters, with two endings.' },
+        shots: [{ name: 'poquer-trem', widths: [800, 1440], w: 1440, h: 810, alt: { pt: 'Cena do filme: uma locomotiva a vapor parada à noite na estação Pedra Seca', en: 'A scene from the film: a steam locomotive stopped at night at Pedra Seca station' } }],
+      },
+      {
+        id: 'river-assault',
+        title: 'River Assault',
+        status: { pt: 'Para Windows e Linux', en: 'For Windows and Linux' },
+        text: {
+          pt: 'Jogo de nave inspirado no River Raid, com o rio desenhado por código e cinco biomas. Não há nenhum arquivo de áudio: o próprio programa sintetiza a música e os efeitos.',
+          en: 'A vertical shooter inspired by River Raid, with a river drawn by code and five biomes. There are no audio files: the program itself synthesizes the music and the effects.',
+        },
+        tech: 'C99, SDL2',
+        strip: [
+          { shot: { name: 'river-amazonia', widths: [400, 800], w: 800, h: 780, alt: { pt: 'River Assault: avião atira num rio azul entre margens verdes', en: 'River Assault: a plane fires over a blue river between green banks' } }, label: { pt: 'Amazônia', en: 'Amazon' } },
+          { shot: { name: 'river-deserto', widths: [400, 800], w: 800, h: 780, alt: { pt: 'River Assault: um barco e um helicóptero num rio entre dunas', en: 'River Assault: a boat and a helicopter on a river between dunes' } }, label: { pt: 'Deserto', en: 'Desert' } },
+          { shot: { name: 'river-artico', widths: [400, 800], w: 800, h: 780, alt: { pt: 'River Assault: rio azul-escuro entre margens de neve', en: 'River Assault: a dark blue river between snowy banks' } }, label: { pt: 'Ártico', en: 'Arctic' } },
+          { shot: { name: 'river-vulcao', widths: [400, 800], w: 800, h: 780, alt: { pt: 'River Assault: explosão sobre um rio vermelho entre pedras escuras', en: 'River Assault: an explosion over a red river between dark rocks' } }, label: { pt: 'Vulcão', en: 'Volcano' } },
+          { shot: { name: 'river-pantano', widths: [400, 800], w: 800, h: 780, alt: { pt: 'River Assault: explosão sobre um rio verde-escuro no pântano', en: 'River Assault: an explosion over a dark green river in the swamp' } }, label: { pt: 'Pântano', en: 'Swamp' } },
+        ],
+        ld: { role: 'creator', type: 'VideoGame', platform: ['Windows', 'Linux'] },
+      },
+    ],
+  },
+  clients: {
+    note: {
+      pt: 'Por confidencialidade, apresento estes trabalhos por setor, sem citar marcas nem mostrar telas.',
+      en: 'These systems are confidential, so I describe them by industry, with no brand names or screenshots.',
+    },
+    items: [
+      {
+        id: 'telemedicina',
+        title: { pt: 'Plataforma de telemedicina', en: 'Telehealth platform' },
+        text: {
+          pt: 'Na modernização de uma plataforma existente, implementei a assinatura digital ICP-Brasil de receitas e atestados, com certificado em arquivo, em token e em nuvem, e reescrevi em Rust o aplicativo de assinatura, que era em Electron. A videoconsulta usa servidores próprios de Jitsi e TURN.',
+          en: 'While modernizing an existing platform, I implemented ICP-Brasil digital signatures (Brazil’s national public-key infrastructure) for prescriptions and medical certificates, with file, token and cloud certificates, and rewrote the signing app from Electron to Rust. Video visits run on self-hosted Jitsi and TURN servers.',
+        },
+        tech: 'React, Node.js, PostgreSQL, Rust, WebRTC',
+        ld: { role: 'contributor' },
+      },
+      {
+        id: 'agente-ia',
+        title: { pt: 'Agente de IA para vendas no WhatsApp', en: 'AI sales agent on WhatsApp' },
+        text: {
+          pt: 'Reconstruí em código um SaaS que rodava em ferramentas no-code. A IA atende e qualifica o contato no WhatsApp e transfere a conversa ao vendedor. Vendedor e gerente têm painel, e o custo de IA é controlado por vendedor. Está em produção.',
+          en: 'I replaced a SaaS built on no-code tools with one written in code. The AI answers and qualifies leads on WhatsApp, then hands the conversation to a salesperson. Salespeople and managers have dashboards, and AI cost is tracked per salesperson. It is in production.',
+        },
+        tech: 'NestJS, Next.js, PostgreSQL, OpenAI',
+        ld: { role: 'contributor', sentences: 2 },
+      },
+      {
+        id: 'juridico',
+        title: { pt: 'Gestão para escritórios de advocacia', en: 'Law firm management' },
+        text: {
+          pt: 'Processos, audiências, demandas e clientes num sistema hoje em uso. A calculadora de prazos distingue CPC e CPP, conta em dobro para a Fazenda Pública e desconta feriados nacionais e recesso forense.',
+          en: 'Cases, hearings, tasks and clients in a system now in use. The deadline calculator applies separate rules for civil and criminal procedure, doubles deadlines for public-sector parties and skips national holidays and the court recess.',
+        },
+        tech: 'React, tRPC, Drizzle, PostgreSQL',
+        ld: { role: 'contributor' },
+      },
+      {
+        id: 'factoring',
+        title: { pt: 'Plataforma de factoring', en: 'Factoring platform' },
+        text: {
+          pt: 'SaaS multiempresa para compra de recebíveis: deságio título a título, juros de mora, análise e limite de crédito dos cedentes e régua de cobrança.',
+          en: 'A multi-company SaaS for buying receivables: discount per receivable, late-payment interest, seller onboarding with credit limits and a dunning workflow.',
+        },
+        tech: 'NestJS, Next.js, Prisma, PostgreSQL',
+        ld: { role: 'contributor' },
+      },
+      {
+        id: 'industria',
+        title: { pt: 'Pedidos B2B para indústria de alimentos', en: 'B2B orders for a food manufacturer' },
+        text: {
+          pt: 'Site em três idiomas, portal de pedidos, painel comercial e geração de catálogos em PDF, tudo sobre uma API central.',
+          en: 'A website in three languages, an ordering portal, a sales dashboard and PDF catalogs, all on one central API.',
+        },
+        tech: 'Next.js, Astro, Hono, Redis',
+        ld: { role: 'contributor' },
+      },
+      {
+        id: 'educacional',
+        title: { pt: 'Plataforma educacional', en: 'Education platform' },
+        text: {
+          pt: 'Gestão escolar, trilhas de aprendizagem e comunicação com as famílias, na web e no celular, com 16 perfis de usuário e consentimento LGPD por finalidade.',
+          en: 'School management, learning tracks and messaging with families, on web and mobile, with 16 user roles and purpose-based data-protection consent.',
+        },
+        tech: 'React, React Native, Fastify, tRPC',
+        ld: { role: 'contributor' },
+      },
+    ],
+  },
+  ufersa: {
+    text: {
+      pt: 'Sou Analista de TI concursado da Universidade Federal Rural do Semi-Árido (UFERSA), em Mossoró. De 2020 a 2024, como Superintendente de TIC, respondi pela infraestrutura, pelos sistemas, pela segurança e pelas equipes dos quatro campi.',
+      en: 'I hold a permanent civil-service position as an IT Analyst at UFERSA, a federal university based in Mossoró. From 2020 to 2024, as Superintendent of ICT (head of IT), I was responsible for infrastructure, systems, security and staff across its four campuses.',
+    },
+    docsLink: { pt: 'Ver portarias, relatórios e registros', en: 'See the official appointments and records' },
+    items: [
+      {
+        id: 'rsc',
+        title: { pt: 'RSC-PCCTAE', en: 'RSC-PCCTAE' },
+        text: {
+          pt: 'Sistema em que os técnicos da universidade pedem o Reconhecimento de Saberes e Competências, com regras por edital e análise por comissão. Desenvolvido pela SUTIC, com minha coautoria, e em produção. Também redigi os dois manuais.',
+          en: 'The system university staff use to apply for Recognition of Knowledge and Skills, with rules for each application round and committee review. Developed by SUTIC, the university’s IT department, with me as co-author, and in production. I also wrote both manuals.',
+        },
+        links: [{ href: 'https://rsc.ufersa.edu.br/', pt: 'Portal do RSC-TAE', en: 'RSC-TAE portal', hreflang: 'pt-BR' }],
+        ld: { role: 'contributor', copyrightHolder: 'UFERSA' },
+      },
+      {
+        id: 'edudash',
+        title: { pt: 'EduDash', en: 'EduDash' },
+        text: {
+          pt: 'Painel de indicadores para secretarias municipais de educação. Sou um dos três criadores; o programa tem registro no INPI (<span class="nowrap">BR 51 2025 002189-5</span>), com a UFERSA como titular.',
+          en: 'An indicators dashboard for municipal education departments. I am one of its three creators; the software is registered with INPI, Brazil’s industrial property office (<span class="nowrap">BR 51 2025 002189-5</span>), with UFERSA as the rights holder.',
+        },
+        ld: { role: 'creator', copyrightHolder: 'UFERSA' },
+      },
+      {
+        id: 'telegram',
+        title: { pt: 'Avisos por Telegram', en: 'Telegram notifications' },
+        text: {
+          pt: 'Serviço que desenvolvi e que envia os avisos do RSC-PCCTAE desde julho de 2026. Cada aviso é gravado no banco junto com a operação que o gerou, para não se perder se algo falhar no caminho.',
+          en: 'A service I built that has delivered RSC-PCCTAE notifications since July 2026. Each message is stored in the database together with the operation that triggered it, so it is not lost if something fails along the way.',
+        },
+        ld: { role: 'creator', copyrightHolder: 'UFERSA' },
+      },
+    ],
+  },
+};
 
 // ---------------------------------------------------------------- serviços ----
 export const SERVICES = {
-  intro: {
-    pt: 'Projeto, desenvolvo e coloco em produção sistemas sob medida, do banco de dados ao app no celular. Moro em Mossoró (RN) e trabalho remotamente com empresas de qualquer lugar do Brasil.',
-    en: 'I design, build and ship custom software, from the database to the app on your phone. I live in Mossoró, Brazil, and work remotely.',
-  },
   items: [
     {
-      title: { pt: 'Sistemas para clínicas, hospitais e laboratórios', en: 'Systems for clinics, hospitals and labs' },
+      title: { pt: 'Um sistema do zero', en: 'A system from scratch' },
       text: {
-        pt: 'Gestão da manutenção de equipamentos com chamado por QR code (o <a href="#maintenance">Maintenance</a>, meu SaaS, em produção num hospital-piloto), prontuário eletrônico veterinário (o <a href="#prontvet">ProntVet</a>), receitas e atestados com assinatura digital ICP-Brasil, videoconsulta e adequação à LGPD.',
-        en: 'Equipment maintenance management with QR-code tickets (<a href="#maintenance">Maintenance</a>, my SaaS, live at a pilot hospital), veterinary electronic health records (<a href="#prontvet">ProntVet</a>), prescriptions and medical certificates with ICP-Brasil digital signatures, video consultations and LGPD (Brazil’s data protection law) compliance.',
+        pt: 'Do levantamento ao sistema no ar, com web, celular e painel de gestão. Fiz assim o <a href="#maintenance">Maintenance</a> e a <a href="#factoring">plataforma de factoring</a>.',
+        en: 'From requirements to production, with web, mobile and a management dashboard. That is how I built <a href="#maintenance">Maintenance</a> and the <a href="#factoring">factoring platform</a>.',
       },
     },
     {
-      title: { pt: 'SaaS e sistemas de gestão', en: 'SaaS and management systems' },
+      title: { pt: 'Conserto e modernização', en: 'Repair and modernization' },
       text: {
-        pt: '<a href="#razao">ERP financeiro</a>, <a href="#factoring">factoring</a>, <a href="#juridico">escritórios de advocacia</a> e <a href="#industria">indústria</a>, com isolamento de cada empresa por Row-Level Security no PostgreSQL (no ERP e no factoring), permissões granulares e trilha de auditoria.',
-        en: '<a href="#razao">Financial ERP</a>, <a href="#factoring">factoring</a>, <a href="#juridico">law firm management</a> and <a href="#industria">manufacturing</a> systems, with per-company data isolation through PostgreSQL Row-Level Security (in the ERP and the factoring platform), granular permissions and audit trails.',
+        pt: 'Assumo sistema que já existe: Java legado, ferramenta no-code que chegou ao limite ou aplicativo de desktop. Foi o caso da <a href="#telemedicina">telemedicina</a> e do <a href="#agente-ia">agente de vendas</a>.',
+        en: 'I take over systems that already exist: legacy Java, a no-code tool that has hit its limit or a desktop app. That was the case with the <a href="#telemedicina">telehealth platform</a> and the <a href="#agente-ia">sales agent</a>.',
       },
     },
     {
-      title: { pt: 'Agentes de IA no WhatsApp', en: 'AI agents on WhatsApp' },
+      title: { pt: 'Atendimento com IA no WhatsApp', en: 'AI customer service on WhatsApp' },
       text: {
-        pt: 'Um <a href="#agente-ia">agente de IA</a> atende e qualifica leads no WhatsApp e passa o cliente pronto ao vendedor, com controle do custo de IA.',
-        en: 'An <a href="#agente-ia">AI agent</a> talks to leads on WhatsApp, qualifies them and hands sales-ready customers over to a salesperson, with AI costs tracked per salesperson.',
+        pt: 'A IA responde, qualifica e passa a conversa para uma pessoa. Tudo fica registrado, e o gestor acompanha quanto a IA custa por vendedor.',
+        en: 'The AI answers, qualifies and hands the conversation to a person. Everything stays on record, and managers can see what the AI costs per salesperson.',
       },
     },
     {
-      title: { pt: 'Apps que funcionam sem internet', en: 'Apps that work offline' },
+      title: { pt: 'App que funciona sem internet', en: 'Apps that work offline' },
       text: {
-        pt: 'Apps em React Native e PWAs que guardam os dados no aparelho e sincronizam quando há conexão, como o <a href="#quanto-sobra">Quanto Sobra</a>, publicado no Google Play, e a ordem de serviço do técnico no Maintenance (PWA).',
-        en: 'React Native apps and PWAs that keep data on the device and sync when a connection is available, like <a href="#quanto-sobra">Quanto Sobra</a>, published on Google Play, and the technician’s work orders in Maintenance (a PWA).',
+        pt: 'Os dados ficam no aparelho e são enviados quando a conexão volta, como no <a href="#maintenance">Maintenance</a>. No <a href="#quanto-sobra">Quanto Sobra</a>, a sincronização é opcional.',
+        en: 'Data stays on the device and is sent when the connection returns, as in <a href="#maintenance">Maintenance</a>. In <a href="#quanto-sobra">Quanto Sobra</a>, sync is optional.',
       },
     },
     {
-      title: { pt: 'Modernização e integrações', en: 'Modernization and integrations' },
+      title: { pt: 'Assinatura digital e LGPD', en: 'Digital signatures and data protection' },
       text: {
-        pt: 'Java legado (Struts, JSF, Hibernate e JBoss), <a href="#telegram">outbox transacional no PostgreSQL</a> e reescrita de app desktop de Electron para Rust.',
-        en: 'Legacy Java (Struts, JSF, Hibernate and JBoss), a <a href="#telegram">transactional outbox in PostgreSQL</a> and a desktop app rewritten from Electron to Rust.',
+        pt: 'Documento assinado com certificado ICP-Brasil, consentimento registrado, trilha de auditoria e dado sensível criptografado.',
+        en: 'Documents signed with ICP-Brasil certificates, recorded consent, audit trails and encrypted sensitive data, in line with LGPD, Brazil’s data protection law.',
       },
-    },
-    {
-      title: { pt: 'Arquitetura, segurança e LGPD', en: 'Architecture, security and LGPD' },
-      text: {
-        pt: 'Levo para o desenho de cada sistema a experiência de quase quatro anos à frente da TI de uma universidade federal: governança digital, segurança da informação e contratações de TIC, <a href="#documentos">com registro em documentos públicos</a>.',
-        en: 'I bring nearly four years as head of IT at a federal university to the design of every system: digital governance, information security and IT procurement, all <a href="#documentos">on public record</a>.',
-      },
-    },
-  ],
-};
-
-// ------------------------------------------------------------------- stack ----
-export const STACK = [
-  { label: { pt: 'Linguagens', en: 'Languages' }, tags: ['TypeScript', 'JavaScript', 'Java', 'Rust', 'SQL', 'C'] },
-  { label: { pt: 'Frontend', en: 'Frontend' }, tags: ['React', 'React Native', 'Expo', 'Next.js', 'Astro', 'Vite', 'Tailwind CSS', 'shadcn/ui'] },
-  { label: { pt: 'Backend', en: 'Backend' }, tags: ['Node.js', 'NestJS', 'Fastify', 'Express', 'Hono', 'tRPC', 'REST', 'Spring', 'Hibernate', 'Struts', 'JSF', 'JBoss'] },
-  { label: { pt: 'Dados', en: 'Data' }, tags: ['PostgreSQL', 'Drizzle', 'Prisma', 'Redis', 'SQLite', 'Supabase'] },
-  { label: { pt: 'Infra &amp; DevOps', en: 'Infra &amp; DevOps' }, tags: ['Docker', 'CI/CD', 'Nginx', 'Traefik', 'MinIO', 'Maven', 'Turborepo'] },
-  { label: { pt: 'Especialidades', en: 'Specialties' }, tags: ['WebRTC', 'ICP-Brasil', 'Multi-tenant / RLS', 'Offline-first', 'Stripe', { pt: 'IA (Claude / OpenAI)', en: 'AI (Claude / OpenAI)' }, { pt: 'Redes (CCNAv7)', en: 'Networking (CCNAv7)' }] },
-  { label: { pt: 'Governança &amp; Gestão', en: 'Governance &amp; Management' }, tags: ['ITIL', 'LGPD', { pt: 'Segurança da Informação', en: 'Information Security' }, { pt: 'Governança de TI', en: 'IT Governance' }] },
-];
-
-// --------------------------------------------------------------- trabalhos ----
-// ld.role: 'creator' (produto dele) | 'contributor' (cliente / coautoria institucional)
-// ld.sentences: quantas frases do texto do card vão para a description do JSON-LD (padrão 1)
-export const WORK = {
-  note: {
-    pt: 'Produtos que criei, sistemas que desenvolvi ou modernizei para clientes e sistemas institucionais em que atuei. Os sistemas de clientes estão sob NDA: descrevo o trabalho pelo setor, sem citar marcas.',
-    en: 'Products I created, systems I built or modernized for clients, and institutional systems I worked on. Client systems are under NDA, so I describe the work by industry, without naming brands.',
-  },
-  listName: { pt: 'Trabalhos de João Phellipe', en: 'Work by João Phellipe' },
-  groups: [
-    {
-      id: 'produtos',
-      title: { pt: 'Produtos próprios', en: 'My own products' },
-      items: [
-        {
-          id: 'maintenance',
-          featured: true,
-          title: { pt: 'Maintenance — manutenção de equipamentos de saúde', en: 'Maintenance — healthcare equipment maintenance' },
-          badge: { pt: 'Produto próprio · em produção', en: 'Own product · in production' },
-          text: {
-            pt: 'SaaS que criei e opero para a manutenção de equipamentos hospitalares, clínicos e de diagnóstico por imagem. Qualquer pessoa da equipe abre um chamado apontando o celular para o QR code do aparelho, sem login e sem instalar app. O técnico registra a ordem de serviço no celular, mesmo sem internet, com checklist, fotos e assinatura. O gestor acompanha SLA, preventivas e calibrações, com painel para TV e relatórios em PDF e Excel. Está em produção num hospital-piloto e é multi-cliente: cada instituição vê só os próprios dados.',
-            en: 'A SaaS I built and run for maintaining hospital, clinical and diagnostic imaging equipment. Any staff member opens a ticket by scanning the device’s QR code with their phone, with no login and no app to install. The technician records the work order on the phone, even offline, with a checklist, photos and a signature. Managers track SLAs, preventive maintenance and calibrations, with a TV dashboard and PDF and Excel reports. It is live at a pilot hospital and is multi-tenant: each institution sees only its own data.',
-          },
-          tags: ['React (PWA)', 'Node.js', 'PostgreSQL', 'Docker', 'Service Worker'],
-          links: [{ href: 'https://maintenance.app.br/', pt: 'Conheça o Maintenance (maintenance.app.br)', en: 'Learn about Maintenance (maintenance.app.br, in Portuguese)', hreflang: 'pt-BR' }],
-          ld: { role: 'creator', url: 'https://maintenance.app.br/' },
-        },
-        {
-          id: 'quanto-sobra',
-          title: { pt: 'Quanto Sobra — finanças pessoais', en: 'Quanto Sobra — personal finance' },
-          badge: { pt: 'Produto próprio · Google Play', en: 'Own product · Google Play' },
-          text: {
-            pt: 'App de finanças pessoais que responde a uma pergunta só: quanto sobra no fim do mês? Funciona sem internet: os dados ficam em SQLite no celular e sincronizam com o servidor. A lógica de negócio está num pacote TypeScript puro, com 311 testes automatizados.',
-            en: 'A personal finance app that answers one question: how much is left at the end of the month? It works offline: data is stored in SQLite on the phone and syncs with the server. The business logic lives in a pure TypeScript package with 311 automated tests.',
-          },
-          tags: ['React Native', 'Expo', 'SQLite', 'Drizzle', 'TypeScript'],
-          links: [
-            { href: 'https://play.google.com/store/apps/details?id=com.quantosobra', pt: 'Quanto Sobra no Google Play', en: 'Quanto Sobra on Google Play' },
-            { href: 'https://quantosobra.app.br/', pt: 'Site do Quanto Sobra', en: 'Quanto Sobra website (in Portuguese)', hreflang: 'pt-BR' },
-          ],
-          ld: { role: 'creator', url: 'https://quantosobra.app.br/', sameAs: 'https://play.google.com/store/apps/details?id=com.quantosobra' },
-        },
-        {
-          id: 'razao',
-          title: { pt: 'Razão — ERP financeiro', en: 'Razão — financial ERP' },
-          badge: { pt: 'Produto próprio', en: 'Own product' },
-          text: {
-            pt: 'ERP financeiro para pequenas e médias empresas: plano de contas, DRE, fluxo de caixa, vendas, comissões e estoque. É multiempresa, com isolamento por Row-Level Security no PostgreSQL. Tem SDK TypeScript gerado a partir do OpenAPI e importação de extratos que identifica o layout de dez bancos pelo cabeçalho do arquivo.',
-            en: 'A financial ERP for small and mid-sized businesses: chart of accounts, income statement, cash flow, sales, commissions and inventory. It is multi-company, with data isolated by PostgreSQL Row-Level Security. It has a TypeScript SDK generated from the OpenAPI spec and a bank-statement import that detects ten banks’ layouts from the file header.',
-          },
-          tags: ['Next.js', 'NestJS', 'Drizzle', 'PostgreSQL (RLS)'],
-          ld: { role: 'creator' },
-        },
-        {
-          id: 'extrajobs',
-          title: { pt: 'Extrajobs — marketplace de serviços', en: 'Extrajobs — services marketplace' },
-          badge: { pt: 'Produto próprio', en: 'Own product' },
-          text: {
-            pt: 'Conecta clientes a prestadores de serviço, com publicação de jobs, propostas, contratação, avaliações nos dois sentidos e chat em tempo real com Socket.io. Tem API, site e app mobile, e o backend tem mais de 130 testes automatizados.',
-            en: 'Connects clients with service providers: job posts, proposals, hiring, two-way reviews and real-time chat over Socket.io. It has an API, a website and a mobile app, and the backend has more than 130 automated tests.',
-          },
-          tags: ['React', 'React Native', 'Express', 'Prisma', 'Socket.io'],
-          ld: { role: 'creator' },
-        },
-        {
-          id: 'prontvet',
-          title: { pt: 'ProntVet — prontuário eletrônico veterinário', en: 'ProntVet — veterinary electronic health record' },
-          badge: { pt: 'Produto próprio', en: 'Own product' },
-          text: {
-            pt: 'Prontuário eletrônico para clínicas e hospitais veterinários: agenda, evolução clínica no formato SOAP com sinais vitais, exames estruturados com faixas de referência e alerta de valores alterados, assinatura do prontuário com hash SHA-256 verificável publicamente, exportação em PDF e DOCX e portal do tutor com links que expiram (30 dias por padrão).',
-            en: 'An electronic health record for veterinary clinics and hospitals: scheduling, SOAP clinical notes with vital signs, structured lab results with reference ranges and alerts for abnormal values, record signing with a publicly verifiable SHA-256 hash, PDF and DOCX export and a pet-owner portal with expiring links (30 days by default).',
-          },
-          tags: ['React', 'Node.js', 'PostgreSQL', 'Docker'],
-          ld: { role: 'creator' },
-        },
-      ],
-    },
-    {
-      id: 'clientes',
-      title: { pt: 'Para clientes', en: 'For clients' },
-      items: [
-        {
-          id: 'telemedicina',
-          title: { pt: 'Plataforma de telemedicina (modernização)', en: 'Telehealth platform (modernization)' },
-          badge: { pt: 'Cliente · modernização', en: 'Client · modernization' },
-          text: {
-            pt: 'Modernizei e estendi uma plataforma de telemedicina já em uso: assinatura digital ICP-Brasil de receitas e atestados (certificado A1, A3 em token e A3 em nuvem) com carimbo do tempo, videoconsulta com Jitsi e servidor TURN próprios, um app desktop de assinatura A3 que reescrevi de Electron para Rust e adequação à LGPD (consentimento versionado, trilha de auditoria e criptografia de dados sensíveis).',
-            en: 'I modernized and extended a telehealth platform already in use: ICP-Brasil digital signatures for prescriptions and medical certificates (A1 certificate, A3 on a token and A3 in the cloud) with timestamping, video consultations on self-hosted Jitsi and TURN servers, a desktop A3 signing app I rewrote from Electron to Rust, and LGPD compliance (versioned consent, audit trail and encryption of sensitive data).',
-          },
-          tags: ['React', 'Node.js', 'PostgreSQL', 'WebRTC / Jitsi', 'Rust', 'ICP-Brasil'],
-          ld: { role: 'contributor' },
-        },
-        {
-          id: 'agente-ia',
-          title: { pt: 'Agente de IA para vendas no WhatsApp', en: 'AI sales agent on WhatsApp' },
-          badge: { pt: 'Cliente · em produção', en: 'Client · in production' },
-          text: {
-            pt: 'Reconstruí em código, como aplicação sob medida, um SaaS que antes rodava em ferramentas no-code. Nele, um agente de IA atende leads no WhatsApp, qualifica a conversa e passa o cliente pronto ao vendedor humano. O sistema tem painel do vendedor, carteira em Kanban, planos e controle do custo de IA por vendedor, e está em produção no cliente.',
-            en: 'I rebuilt a SaaS that used to run on no-code tools as a custom-coded application. An AI agent talks to leads on WhatsApp, qualifies them and hands sales-ready customers over to a human salesperson. The system has a salesperson dashboard, a Kanban pipeline, plans and per-salesperson AI cost tracking, and it is in production at the client.',
-          },
-          tags: ['NestJS', 'Next.js', 'PostgreSQL', 'OpenAI', 'WhatsApp'],
-          // 2 frases: a 1ª sozinha não diz que é um agente de IA no WhatsApp
-          ld: { role: 'contributor', sentences: 2 },
-        },
-        {
-          id: 'juridico',
-          title: { pt: 'Gestão para escritórios de advocacia', en: 'Management for law firms' },
-          badge: { pt: 'Cliente · em uso', en: 'Client · in use' },
-          text: {
-            pt: 'Desenvolvi um sistema de gestão para escritórios de advocacia, hoje em uso, com processos, demandas em Kanban, audiências e clientes. A calculadora de prazos distingue CPC e CPP, permite contar em dobro os prazos da Fazenda Pública, desconta feriados nacionais (via BrasilAPI) e o recesso forense e valida o formato do número CNJ. Tem permissões granulares e auditoria de cada operação.',
-            en: 'I built a management system for law firms, now in use, with cases, Kanban task boards, hearings and clients. The deadline calculator tells civil (CPC) from criminal (CPP) procedure, can double deadlines for public-sector parties, skips national holidays (from BrasilAPI) and the court recess, and validates the format of CNJ case numbers. It has granular permissions and an audit trail for every operation.',
-          },
-          tags: ['React', 'tRPC', 'Drizzle', 'PostgreSQL'],
-          ld: { role: 'contributor' },
-        },
-        {
-          id: 'factoring',
-          title: { pt: 'Plataforma SaaS de factoring', en: 'Factoring SaaS platform' },
-          badge: { pt: 'Cliente · NDA', en: 'Client · NDA' },
-          text: {
-            pt: 'Desenvolvi para um cliente uma plataforma SaaS multiempresa de factoring: cessão de títulos com deságio calculado título a título e carteira de recebíveis com juros de mora. Inclui esteira de cedentes com KYC e limite de crédito, régua de cobrança e faturamento do próprio SaaS por uso, com isolamento por Row-Level Security e deploy em Docker.',
-            en: 'I built a multi-company factoring SaaS platform for a client: assignment of receivables with the discount calculated receivable by receivable, and a receivables portfolio with late-payment interest. It includes a seller onboarding pipeline with KYC and credit limits, a dunning workflow and usage-based billing for the SaaS itself, with Row-Level Security isolation and Docker deployment.',
-          },
-          tags: ['NestJS', 'Next.js', 'Prisma', 'PostgreSQL (RLS)'],
-          ld: { role: 'contributor' },
-        },
-        {
-          id: 'industria',
-          title: { pt: 'Ecossistema digital para indústria de alimentos', en: 'Digital ecosystem for a food manufacturer' },
-          badge: { pt: 'Cliente · NDA', en: 'Client · NDA' },
-          text: {
-            pt: 'Para uma indústria de alimentos, construí um ecossistema digital num monorepo: site institucional em português, inglês e espanhol, painel de gestão, portal B2B e API central. O sistema cobre pedidos B2B do início ao fim, pipeline comercial e geração de catálogos e documentos em PDF.',
-            en: 'For a food manufacturer, I built a digital ecosystem in a monorepo: a corporate website in Portuguese, English and Spanish, a management dashboard, a B2B portal and a central API. It covers B2B orders end to end, the sales pipeline and PDF catalogs and documents.',
-          },
-          tags: ['Next.js', 'Astro', 'Hono', 'PostgreSQL', 'Redis'],
-          ld: { role: 'contributor' },
-        },
-        {
-          id: 'educacional',
-          title: { pt: 'Plataforma educacional (web e mobile)', en: 'Education platform (web and mobile)' },
-          badge: { pt: 'Cliente · NDA', en: 'Client · NDA' },
-          text: {
-            pt: 'Desenvolvi para um cliente uma plataforma educacional web e mobile com gestão escolar, percursos formativos gerados com IA, trilhas gamificadas e comunicação entre escola e família. Tem mais de dez perfis de usuário e mais de 200 tabelas, além de tutor de IA, alinhamento à BNCC e consentimento LGPD por finalidade.',
-            en: 'I built a web and mobile education platform for a client, with school management, AI-generated learning paths, gamified tracks and school-to-family messaging. It has more than ten user roles and more than 200 database tables, plus an AI tutor, alignment with Brazil’s national curriculum (BNCC) and purpose-based LGPD consent.',
-          },
-          tags: ['React', 'React Native', 'Fastify', 'tRPC', 'Drizzle'],
-          ld: { role: 'contributor' },
-        },
-      ],
-    },
-    {
-      id: 'ufersa',
-      title: { pt: 'Na UFERSA', en: 'At UFERSA' },
-      items: [
-        {
-          id: 'rsc',
-          title: { pt: 'Sistema RSC-PCCTAE (UFERSA)', en: 'RSC-PCCTAE system (UFERSA)' },
-          // selos curtos: cabem numa linha a partir de 320 px (a UFERSA já está no título do grupo)
-          badge: { pt: 'Institucional · coautoria', en: 'Institutional · co-developed' },
-          text: {
-            pt: 'Na SUTIC, atuei no sistema em que os servidores técnico-administrativos da UFERSA pedem o Reconhecimento de Saberes e Competências: regras de pontuação configuráveis, análise por comissão e nota calculada automaticamente. É um sistema institucional, desenvolvido pela SUTIC em coautoria, e está em produção. Redigi o Manual Operacional e o Manual do Administrador (julho de 2026).',
-            en: 'At SUTIC, I worked on the system UFERSA’s technical-administrative staff use to apply for Recognition of Knowledge and Skills (RSC): configurable scoring rules, committee review and automatically calculated scores. It is an institutional system, co-developed at SUTIC, and it is in production. I wrote its Operations Manual and Administrator Manual (July 2026).',
-          },
-          tags: ['NestJS', 'Next.js', 'Prisma', 'PostgreSQL'],
-          links: [{ href: 'https://rsc.ufersa.edu.br/', pt: 'Portal do RSC-TAE da UFERSA', en: 'UFERSA RSC-TAE portal (in Portuguese)', hreflang: 'pt-BR' }],
-          ld: { role: 'contributor', copyrightHolder: 'UFERSA' },
-        },
-        {
-          id: 'edudash',
-          title: { pt: 'EduDash — painel de indicadores educacionais', en: 'EduDash — education indicators dashboard' },
-          badge: { pt: 'Registro no INPI · coautoria', en: 'INPI-registered · co-created' },
-          text: {
-            pt: 'Sou um dos três criadores do EduDash, painel de indicadores para secretarias municipais de educação, com séries históricas, projeção de metas, planos de ação com semáforo de custo, prazo e escopo e benchmarking entre escolas. O programa tem registro no INPI (<span class="nowrap">BR 51 2025 002189-5</span>), com a UFERSA como titular.',
-            en: 'I’m one of the three creators of EduDash, an indicators dashboard for municipal education departments, with historical time series, goal projections, action plans with traffic-light status for cost, schedule and scope, and benchmarking across schools. The software is registered with INPI, Brazil’s industrial property office (<span class="nowrap">BR 51 2025 002189-5</span>), with UFERSA as the rights holder.',
-          },
-          tags: ['React', 'Express', 'Sequelize', 'Recharts'],
-          ld: { role: 'contributor', copyrightHolder: 'UFERSA' },
-        },
-        {
-          id: 'telegram',
-          title: { pt: 'Notificações via Telegram (UFERSA)', en: 'Telegram notifications (UFERSA)' },
-          badge: { pt: 'Institucional · em produção', en: 'Institutional · in production' },
-          text: {
-            pt: 'Desenvolvi o serviço de notificações via Telegram da UFERSA, em Node.js e TypeScript, com outbox transacional no PostgreSQL (LISTEN/NOTIFY) e consentimento LGPD. Está em produção desde julho de 2026 e já envia os avisos do Sistema RSC-PCCTAE. A integração com SIGAA, SIGRH e SIPAC foi validada em desenvolvimento e ainda aguarda implantação.',
-            en: 'I built UFERSA’s Telegram notification service in Node.js and TypeScript, with a transactional outbox in PostgreSQL (LISTEN/NOTIFY) and LGPD consent checks. It has been in production since July 2026 and already delivers the RSC-PCCTAE system’s notifications. The integration with SIGAA, SIGRH and SIPAC has been validated in a development environment and is awaiting rollout.',
-          },
-          tags: ['Node.js', 'TypeScript', 'PostgreSQL', 'Telegram'],
-          ld: { role: 'creator', copyrightHolder: 'UFERSA' },
-        },
-      ],
     },
   ],
 };
@@ -534,8 +603,8 @@ export const PATH = {
       period: { pt: '2019 — hoje', en: '2019 — present' },
       role: { pt: 'Engenheiro de software · produtos próprios e projetos para clientes', en: 'Software engineer · own products and client projects' },
       text: {
-        pt: 'Crio e opero produtos próprios — como o Maintenance, em produção num hospital-piloto, e o Quanto Sobra, publicado no Google Play — e desenvolvo sistemas para clientes de saúde, finanças, direito, vendas, educação e indústria.',
-        en: 'I build and run my own products — such as Maintenance, live at a pilot hospital, and Quanto Sobra, published on Google Play — and develop systems for clients in healthcare, finance, law, sales, education and manufacturing.',
+        pt: 'Crio e opero produtos próprios, como o Maintenance, no ar com um hospital-piloto, e o Quanto Sobra, publicado no Google Play, e desenvolvo sistemas para clientes de saúde, finanças, direito, vendas, educação e indústria.',
+        en: 'I build and run my own products, such as Maintenance, live with a pilot hospital, and Quanto Sobra, published on Google Play, and develop systems for clients in healthcare, finance, law, sales, education and manufacturing.',
       },
     },
     {
@@ -572,6 +641,138 @@ export const PATH = {
     { degree: { pt: 'Credencial em nível de instrutor nos três cursos do CCNAv7', en: 'Instructor-level credential in the three CCNAv7 courses' }, meta: { pt: 'Cisco Networking Academy · 2020', en: 'Cisco Networking Academy · 2020' } },
     { degree: { pt: 'Bootcamp Full-Stack', en: 'Full-Stack Bootcamp' }, meta: { pt: 'Rocketseat · 2019', en: 'Rocketseat · 2019' } },
   ],
+};
+
+// ------------------------------------------------------------ páginas de caso ----
+// Uma página por projeto. `blocks`: { h, p: [...], shots?: [...] , wide? }.
+// Fatos conferidos no código de cada projeto em 28/12/2026.
+export const CASES = {
+  maintenance: {
+    path: { pt: '/projetos/maintenance/', en: '/en/work/maintenance/' },
+    color: 'maintenance',
+    title: { pt: 'Maintenance: manutenção hospitalar por QR code e offline', en: 'Maintenance: offline-first hospital equipment work orders' },
+    description: {
+      pt: 'Como criei o SaaS em que a equipe do hospital abre chamado pelo QR code do equipamento e o técnico registra o serviço mesmo sem internet.',
+      en: 'How I built a SaaS where hospital staff report faults by scanning a QR code and technicians complete work orders even with no connection.',
+    },
+    h1: { pt: 'Chamado pelo QR code, serviço registrado sem internet', en: 'Tickets from a QR code, work orders without a connection' },
+    lede: {
+      pt: 'O Maintenance organiza a manutenção de hospitais e clínicas. Eu desenhei, programei e opero o produto, que está no ar com um hospital-piloto.',
+      en: 'Maintenance organizes upkeep for hospitals and clinics. I designed, coded and run the product, which is live with a pilot hospital.',
+    },
+    hero: 'maintenance-dashboard',
+    blocks: [
+      {
+        h: { pt: 'Quem vê o defeito não precisa de senha', en: 'Reporting a fault without signing in' },
+        p: [
+          { pt: 'Cada aparelho tem uma etiqueta com QR code. A pessoa aponta a câmera, confere o equipamento, descreve o defeito e recebe um protocolo com o prazo. Não há cadastro nem aplicativo para instalar.', en: 'Every device has a QR-code label. The person points a phone at it, checks the device, describes the fault and gets a reference number with a deadline. There is no sign-up and no app to install.' },
+          { pt: 'O chamado urgente tem prazo de 2 horas; o normal, de 24. Na fila do técnico, o que já passou do prazo aparece no topo.', en: 'Urgent tickets are due in 2 hours and normal ones in 24. In the technician’s queue, overdue tickets come first.' },
+        ],
+        shots: ['maintenance-chamado', 'maintenance-fila'],
+      },
+      {
+        h: { pt: 'Registrar o serviço onde não há sinal', en: 'Recording the work where there is no signal' },
+        p: [
+          { pt: 'Casa de máquinas e sala blindada costumam não ter sinal. O técnico precisa registrar o serviço ali, e nada pode se perder nem ser gravado duas vezes.', en: 'Plant rooms and shielded rooms often have no signal. Technicians need to record the work right there, and nothing can be lost or saved twice.' },
+          { pt: 'Cada ação entra numa fila gravada no aparelho, com um identificador criado ali mesmo, e as ações de cada chamado saem na ordem em que foram feitas. Se o envio falha, o app espera de 30 segundos a 10 minutos e tenta de novo. O servidor reconhece o identificador e ignora a repetição. Se a sessão expira, a fila para sem descartar nada.', en: 'Each action joins a queue stored on the phone, with an ID created on the spot, and the actions on each ticket are sent in the order they were done. If sending fails, the app waits between 30 seconds and 10 minutes and tries again. The server recognizes the ID and ignores repeats. If the session expires, the queue pauses and discards nothing.' },
+          { pt: 'O sistema também guarda a hora em que o técnico tocou no botão. Um serviço feito dentro do prazo não aparece como atrasado só porque a internet demorou a voltar.', en: 'The system also keeps the time the technician tapped the button, so a job finished on time does not show up as late just because the connection took a while to return.' },
+        ],
+        shots: ['maintenance-offline', 'maintenance-salvo'],
+      },
+      {
+        h: { pt: 'O gestor vê primeiro o que está atrasado', en: 'Overdue work comes first' },
+        p: [
+          { pt: 'O painel separa os chamados em faixas de cor por prazo e mostra tempo médio de reparo, calibrações vencidas e resolução por setor. A mesma leitura vai para uma TV na parede da oficina. Os números destas telas são de demonstração.', en: 'The dashboard sorts tickets into color bands by deadline and shows mean time to repair, expired calibrations and resolution by department. The same view goes on a TV on the workshop wall. The numbers on these screens are demo data.' },
+        ],
+        shots: ['maintenance-tv'],
+        wide: true,
+      },
+      {
+        h: { pt: 'Um hospital não enxerga o outro', en: 'Each hospital sees only its own data' },
+        p: [
+          { pt: 'Uma mesma instalação pode atender vários hospitais. A separação fica no próprio banco: seis gatilhos recusam ou corrigem qualquer vínculo entre dados de clientes diferentes, mesmo que o código da aplicação erre. O repositório tem 414 casos de teste no servidor.', en: 'One installation can serve several hospitals. PostgreSQL itself enforces the separation: six triggers reject or correct any link between different customers’ data, even if the application code gets it wrong. The repository has 414 server-side test cases.' },
+        ],
+      },
+    ],
+    tech: 'React (PWA), IndexedDB, Node.js, Express, PostgreSQL, Docker',
+    links: [{ href: 'https://maintenance.app.br/ajuda/index.html', pt: 'Central de ajuda do Maintenance', en: 'Maintenance help center', hreflang: 'pt-BR' }],
+    app: { name: 'Maintenance', category: 'BusinessApplication', os: 'Web', url: 'https://maintenance.app.br/' },
+  },
+  'quanto-sobra': {
+    path: { pt: '/projetos/quanto-sobra/', en: '/en/work/quanto-sobra/' },
+    color: 'quanto-sobra',
+    title: { pt: 'Quanto Sobra: app de finanças offline em React Native', en: 'Quanto Sobra: an offline-first React Native finance app' },
+    description: {
+      pt: 'Como construí o Quanto Sobra, app Android que mostra quanto sobra no mês: dados no celular, sincronização opcional e 7.593 testes automatizados.',
+      en: 'How I built Quanto Sobra, an Android app that shows how much is left this month: on-device data, optional sync and 7,593 automated tests.',
+    },
+    h1: { pt: 'Quanto sobra até o fim do mês?', en: 'How much is left until the end of the month?' },
+    lede: {
+      pt: 'O Quanto Sobra responde a essa pergunta assim que abre. É um produto meu, publicado no Google Play para Android.',
+      en: 'Quanto Sobra answers that question as soon as it opens. It is my own product, published on Google Play for Android, in Portuguese.',
+    },
+    hero: 'quanto-sobra-inicio',
+    blocks: [
+      {
+        h: { pt: 'Primeiro a resposta, depois o extrato', en: 'The answer first, the statement later' },
+        p: [
+          { pt: 'A tela inicial mostra a sobra do mês e quanto dá para gastar por dia. Abaixo vêm as contas a pagar e as categorias. Para lançar uma compra, basta ler o QR code da nota fiscal.', en: 'The home screen shows what is left this month and how much you can spend per day. Bills and categories come below. To log a purchase, you scan the QR code on the receipt.' },
+          { pt: 'O simulador responde a “Posso comprar isso?” com a conta do mês, à vista ou em parcelas, e avisa quando a compra aperta.', en: 'The simulator answers “Can I buy this?” using the month’s numbers, in full or in installments, and warns you when the purchase makes things tight.' },
+        ],
+        shots: ['quanto-sobra-simulador', 'quanto-sobra-relatorios'],
+      },
+      {
+        h: { pt: 'Sincronizar sem apagar o que você acabou de digitar', en: 'Syncing without erasing what you just typed' },
+        p: [
+          { pt: 'Os dados ficam no celular, em SQLite. O backup e a sincronização são opcionais. Quem edita sem internet não pode perder a edição quando o servidor responde com uma versão mais antiga.', en: 'Data lives on the phone, in SQLite. Backup and sync are optional. People who edit offline must not lose the edit when the server answers with an older version.' },
+          { pt: 'Por isso, ao receber dados, o app lê a fila de envios pendentes na mesma transação em que grava a página recebida. O que ainda não subiu não é sobrescrito.', en: 'So when data arrives, the app reads the queue of pending uploads in the same transaction that writes the incoming page. Anything not yet uploaded is not overwritten.' },
+          { pt: 'Há uma armadilha no envio: com a sessão vencida, o banco responde “sucesso” sem ter gravado nenhuma linha. O app confere a sessão de novo antes de tirar o item da fila.', en: 'Uploads have a trap: with an expired session, the database reports success without writing a single row. The app checks the session again before removing the item from the queue.' },
+        ],
+      },
+      {
+        h: { pt: 'Como eu confiro as contas', en: 'How I check the math' },
+        p: [
+          { pt: 'A lógica financeira fica separada da interface e é testada sozinha. Na última rodada completa, passaram 7.593 testes, 972 deles da lógica de negócio.', en: 'The financial logic is kept apart from the interface and tested on its own. In the last full run, 7,593 tests passed, 972 of them covering the business logic.' },
+        ],
+      },
+    ],
+    tech: 'React Native, Expo, SQLite, Drizzle, Supabase, NestJS',
+    links: [
+      { href: 'https://play.google.com/store/apps/details?id=com.quantosobra', pt: 'Baixar no Google Play', en: 'Get it on Google Play' },
+      { href: 'https://quantosobra.app.br/', pt: 'quantosobra.app.br', en: 'quantosobra.app.br', hreflang: 'pt-BR' },
+    ],
+    app: { name: 'Quanto Sobra', category: 'FinanceApplication', os: 'Android', url: 'https://quantosobra.app.br/', sameAs: 'https://play.google.com/store/apps/details?id=com.quantosobra' },
+  },
+};
+export const CASE_UI = {
+  tech: { pt: 'Feito com', en: 'Built with' },
+  back: { pt: 'Todos os trabalhos', en: 'All work' },
+  more: { pt: 'Como foi feito', en: 'How it was built' },
+  next: { pt: 'Próximo caso', en: 'Next case' },
+  crumbHome: { pt: 'Início', en: 'Home' },
+};
+
+// --------------------------------------------------- documentos e publicações ----
+export const RECORDS = {
+  path: { pt: '/documentos/', en: '/en/records/' },
+  title: { pt: 'Documentos públicos e publicações | João Phellipe', en: 'Public records and publications | João Phellipe' },
+  description: {
+    pt: 'Portarias no DOU, relatórios da UFERSA, registro no INPI, dissertação e publicações com DOI de João Phellipe de Freitas Pinto, com links oficiais.',
+    en: 'Official appointments, university reports, INPI software registration, master’s dissertation and DOI publications by João Phellipe de Freitas Pinto.',
+  },
+  h1: { pt: 'Documentos públicos e publicações', en: 'Public records and publications' },
+};
+
+// ------------------------------------------------------------ página /servicos/ ----
+// Só em português: atende a busca local por desenvolvedor em Mossoró e no RN.
+export const SERVICES_PAGE = {
+  path: { pt: '/servicos/' },
+  title: { pt: 'Desenvolvedor de software em Mossoró (RN) e remoto' },
+  description: { pt: 'Sistemas sob medida, modernização e atendimento com IA para empresas. Engenheiro de software sênior em Mossoró (RN), com atendimento remoto no Brasil.' },
+  h1: { pt: 'Desenvolvedor de software em Mossoró, para todo o Brasil' },
+  lede: { pt: 'Sou engenheiro de software sênior. Você conversa direto comigo, do levantamento à implantação e à manutenção do sistema.' },
+  proofTitle: { pt: 'Veja antes de contratar' },
+  proof: { pt: 'O <a href="https://insta-ofertas.onrender.com/">Insta Ofertas</a> abre no navegador, sem cadastro. O <a href="/projetos/quanto-sobra/">Quanto Sobra</a> está no Google Play. O <a href="/projetos/maintenance/">Maintenance</a> tem um estudo com telas e as decisões técnicas. Minha passagem pela TI da UFERSA está em <a href="/documentos/">documentos oficiais</a>.' },
 };
 
 // ------------------------------------------------------ documentos públicos ----
@@ -706,6 +907,7 @@ export const PUBS = [
       en: 'Book chapter in <cite lang="pt-BR">Educação em Debate</cite>, vol. 5, Even3, pp. 915–930 · first author',
     },
     doi: '10.29327/5881601.1-57',
+    book: 'Educação em Debate',
   },
   {
     year: '2015',
@@ -726,6 +928,7 @@ export const PUBS = [
       en: 'Book chapter (pp. 94–119) in <cite>Technology Platform Innovations and Forthcoming Trends in Ubiquitous Learning</cite>, IGI Global (USA) · co-author',
     },
     doi: '10.4018/978-1-4666-4542-4.ch006',
+    book: 'Technology Platform Innovations and Forthcoming Trends in Ubiquitous Learning',
   },
   {
     year: '2012',
@@ -749,22 +952,15 @@ export const FAQ = [
   {
     q: { pt: 'Você desenvolve sistemas para clínicas e laboratórios?', en: 'Do you build systems for clinics and labs?' },
     a: {
-      pt: 'Sim. Criei o <a href="#maintenance">Maintenance</a>, que gerencia a manutenção de equipamentos hospitalares, clínicos e de diagnóstico por imagem, e o <a href="#prontvet">ProntVet</a>, prontuário veterinário com exames estruturados e faixas de referência. Também modernizei uma plataforma de telemedicina, à qual acrescentei a assinatura digital ICP-Brasil de receitas e atestados.',
-      en: 'Yes. I created <a href="#maintenance">Maintenance</a>, which manages the maintenance of hospital, clinical and diagnostic imaging equipment, and <a href="#prontvet">ProntVet</a>, a veterinary health record with structured lab results and reference ranges. I also modernized a telehealth platform, adding ICP-Brasil digital signatures for prescriptions and medical certificates.',
+      pt: 'Sim. O <a href="#maintenance">Maintenance</a> cuida da manutenção de hospitais e clínicas, e na <a href="#telemedicina">telemedicina</a> implementei a assinatura digital ICP-Brasil de receitas e atestados.',
+      en: 'Yes. <a href="#maintenance">Maintenance</a> handles upkeep for hospitals and clinics, and on a <a href="#telemedicina">telehealth platform</a> I implemented ICP-Brasil digital signatures for prescriptions and medical certificates.',
     },
   },
   {
     q: { pt: 'Posso ver os sistemas funcionando?', en: 'Can I see the systems running?' },
     a: {
-      pt: 'Não há demonstrações públicas: os sistemas de clientes estão sob NDA. O <a href="#quanto-sobra">Quanto Sobra</a> está publicado no Google Play.',
-      en: 'There are no public demos: client systems are under NDA. <a href="#quanto-sobra">Quanto Sobra</a> is published on Google Play.',
-    },
-  },
-  {
-    q: { pt: 'Como começamos um projeto?', en: 'How do we start a project?' },
-    a: {
-      pt: 'Me chame no WhatsApp ou mande um e-mail contando o problema que você quer resolver.',
-      en: 'Message me on WhatsApp or send an email describing the problem you want to solve.',
+      pt: 'Sim. O <a href="#insta-ofertas">Insta Ofertas</a> abre no navegador, sem cadastro, e o <a href="#quanto-sobra">Quanto Sobra</a> está no Google Play. Os sistemas de clientes são confidenciais.',
+      en: 'Yes. <a href="#insta-ofertas">Insta Ofertas</a> opens in the browser with no sign-up, and <a href="#quanto-sobra">Quanto Sobra</a> is on Google Play. Client systems are confidential.',
     },
   },
 ];
@@ -772,15 +968,15 @@ export const FAQ = [
 // ----------------------------------------------------------------- contato ----
 export const CONTACT = {
   note: {
-    pt: 'Estou disponível para novos projetos e consultoria. Me chame no WhatsApp ou mande um e-mail; costumo responder no mesmo dia.',
-    en: 'I’m available for new projects and consulting. Message me on WhatsApp or send an email; I usually reply the same day.',
+    pt: 'Conte o problema que você quer resolver. Costumo responder no mesmo dia.',
+    en: 'Tell me about the problem you want to solve. I usually reply the same day.',
   },
   whatsapp: { pt: 'Chamar no WhatsApp', en: 'Message me on WhatsApp' },
   // número visível no cartão de contato (o JSON-LD declara o mesmo telefone)
   phone: { label: { pt: 'WhatsApp', en: 'WhatsApp' }, display: '+55 84 98801-2224' },
   qr: { pt: '/assets/contact-qr-pt.svg', en: '/assets/contact-qr-en.svg' },
   qrAlt: { pt: 'QR code com os dados de contato de João Phellipe', en: 'QR code with João Phellipe’s contact details' },
-  qrCaption: { pt: '// escaneie para salvar meu contato', en: '// scan to save my contact info' },
+  qrCaption: { pt: 'Aponte a câmera para salvar meu contato', en: 'Scan to save my contact details' },
   vcf: { pt: '/contact-pt.vcf', en: '/contact-en.vcf' },
   saveContact: { pt: 'Salvar contato', en: 'Save contact' },
   // rótulos dos perfis (só aparecem os que têm URL em PROFILES)
@@ -797,7 +993,7 @@ export const CONTACT = {
 
 export const FOOTER = {
   craft: { pt: 'Feito com HTML, CSS e JavaScript puros, sem frameworks.', en: 'Built with plain HTML, CSS and JavaScript, no frameworks.' },
-  top: { pt: 'Voltar ao topo ↑', en: 'Back to top ↑' },
+  top: { pt: 'Voltar ao topo', en: 'Back to top' },
   video: { pt: 'Vídeo de apresentação', en: 'Introduction video' },
 };
 

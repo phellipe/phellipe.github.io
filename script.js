@@ -1,7 +1,7 @@
 /* =================================================================
    phellipe.eti.br — interactions
-   Hero typing, scroll reveal, nav state, the video player and the
-   video page (chapters, ?t=).
+   Header state, mobile menu and the video page (chapters, ?t=).
+   Every page works without this file: nothing is hidden waiting for it.
    Each page is static in its own language (/ = pt-BR, /en/ = en):
    nothing here translates or redirects content.
    Vanilla JS, no dependencies, no third-party requests.
@@ -11,65 +11,6 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasIO = 'IntersectionObserver' in window;
-
-  /* ---------- Hero typing ---------- */
-  // Types a few words and stops on a whole word after ~5 s, so nothing moves on
-  // its own for longer than that (WCAG 2.2.2). Screen readers and crawlers get
-  // the full list from a visually hidden text; the typed word is aria-hidden.
-  function initTyping() {
-    const el = document.querySelector('[data-typed]');
-    if (!el) return;
-    const words = (el.dataset.typedWords || el.textContent).split('|');
-    el.textContent = words[0];
-    if (reduceMotion || words.length < 2) return;
-
-    const stopAt = performance.now() + 5000;
-    let wordIndex = 0;
-    let charIndex = words[0].length;
-    let deleting = false;
-
-    const tick = () => {
-      if (performance.now() >= stopAt) {
-        el.textContent = words[wordIndex % words.length];
-        return;
-      }
-      const word = words[wordIndex % words.length];
-      charIndex += deleting ? -1 : 1;
-      charIndex = Math.max(0, Math.min(charIndex, word.length));
-      el.textContent = word.slice(0, charIndex);
-
-      let delay = deleting ? 45 : 95;
-      if (!deleting && charIndex === word.length) {
-        delay = 1500;
-        deleting = true;
-      } else if (deleting && charIndex === 0) {
-        deleting = false;
-        wordIndex += 1;
-        delay = 320;
-      }
-      setTimeout(tick, delay);
-    };
-
-    setTimeout(tick, 1800);
-  }
-
-  /* ---------- Scroll reveal ---------- */
-  function initReveal() {
-    const els = document.querySelectorAll('[data-reveal]');
-    if (reduceMotion || !hasIO) {
-      els.forEach((el) => el.classList.add('is-visible'));
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach((el) => io.observe(el));
-  }
 
   /* ---------- Header background on scroll ---------- */
   // A 24px sentinel at the top of the page: when it leaves the viewport the
@@ -127,11 +68,7 @@
     if (sections.size && hasIO) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            links.forEach((l) => l.classList.remove('active'));
-            const active = sections.get(entry.target);
-            if (active) active.classList.add('active');
-          }
+          sections.get(entry.target).classList.toggle('active', entry.isIntersecting);
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
       sections.forEach((_, section) => io.observe(section));
@@ -148,42 +85,6 @@
     };
     video.querySelectorAll('source').forEach((source) => source.addEventListener('error', showFallback));
     video.addEventListener('error', showFallback);
-  }
-
-  /* ---------- Video on the home: rendered and poster loaded on approach ---------- */
-  function initVideo() {
-    document.querySelectorAll('video[data-poster]').forEach((video) => {
-      const frame = video.closest('.video-frame') || video;
-      const activate = () => {
-        if (!video.getAttribute('poster')) video.setAttribute('poster', video.dataset.poster);
-        frame.classList.add('is-ready');
-      };
-      // The player sits below the fold: render it (native controls included) and
-      // fetch the poster only when it gets close, so neither competes with the
-      // hero portrait (the LCP image) during load.
-      if (hasIO) {
-        const io = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            activate();
-            io.disconnect();
-          }
-        }, { rootMargin: '600px 0px' });
-        io.observe(frame);
-        // Keyboard users may Tab past the fold before it renders: the first Tab
-        // renders the player, so it is in the focus order when they get there.
-        const onTab = (event) => {
-          if (event.key !== 'Tab') return;
-          activate();
-          io.disconnect();
-          document.removeEventListener('keydown', onTab, true);
-        };
-        document.addEventListener('keydown', onTab, true);
-      } else {
-        activate();
-      }
-
-      watchFallback(video);
-    });
   }
 
   /* ---------- Video page: chapters and ?t= ---------- */
@@ -205,27 +106,33 @@
       try { video.currentTime = seconds; } catch (e) { /* metadata not ready: handled below */ }
     };
 
+    // Only the last requested time counts: a chapter clicked before the metadata
+    // arrives replaces the ?t= from the address.
+    let wanted = null;
+    const apply = () => {
+      if (wanted === null) return;
+      seek(Math.min(wanted, Number.isFinite(video.duration) ? video.duration : Infinity));
+      wanted = null;
+    };
+    const goTo = (seconds) => {
+      wanted = seconds;
+      if (video.readyState >= 1) apply();
+      else video.preload = 'metadata'; // preload="none" doesn't load it by itself
+    };
+    video.addEventListener('loadedmetadata', apply);
+
     const fromUrl = parseTime(new URLSearchParams(location.search).get('t')) ??
       parseTime((/^#t=(\d+(?:\.\d+)?)$/.exec(location.hash) || [])[1]);
-    if (fromUrl) {
-      // preload="none" doesn't load metadata: ask for it only when a start time is given
-      const apply = () => {
-        const max = Number.isFinite(video.duration) ? video.duration : Infinity;
-        seek(Math.min(fromUrl, max));
-      };
-      if (video.readyState >= 1) apply();
-      else {
-        video.addEventListener('loadedmetadata', apply, { once: true });
-        video.preload = 'metadata';
-      }
-    }
+    if (fromUrl) goTo(fromUrl);
 
     document.querySelectorAll('a[data-t]').forEach((link) => {
       link.addEventListener('click', (event) => {
+        // Ctrl/Cmd/Shift+click keeps opening the link in a new tab or window
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const seconds = parseTime(link.dataset.t);
         if (seconds === null) return;
         event.preventDefault();
-        seek(seconds);
+        goTo(seconds);
         const played = video.play();
         if (played && played.catch) played.catch(() => { /* autoplay blocked or MP4 missing: the controls and the fallback message cover it */ });
         history.replaceState(null, '', '?t=' + seconds);
@@ -238,29 +145,11 @@
     });
   }
 
-  /* ---------- In-page anchors and content-visibility ---------- */
-  // Sections below the hero use `content-visibility: auto` (estimated heights
-  // until rendered). Before the browser scrolls to an #anchor, render them all
-  // so the target lands exactly where it should.
-  function initAnchors() {
-    const root = document.documentElement;
-    document.addEventListener('click', (event) => {
-      const link = event.target.closest && event.target.closest('a[href^="#"]');
-      if (link && link.getAttribute('href').length > 1) root.classList.add('cv-off');
-    }, true);
-    window.addEventListener('hashchange', () => {
-      if (root.classList.contains('cv-off')) return;
-      root.classList.add('cv-off');
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) target.scrollIntoView();
-    });
-  }
-
   /* ---------- Boot ---------- */
   // Each module runs in its own task, so no single task blocks the main thread
   // for long while the page is still loading.
   function init() {
-    const queue = [initAnchors, initHeader, initReveal, initNav, initVideo, initWatch, initTyping];
+    const queue = [initHeader, initNav, initWatch];
     const next = () => {
       const fn = queue.shift();
       if (!fn) return;
