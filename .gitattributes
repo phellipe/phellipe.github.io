@@ -6,6 +6,7 @@
 *.avif  binary
 *.webp  binary
 *.mp4   binary
+*.mp3   binary
 *.ico   binary
 
 # vCard files keep CRLF line endings (required by the vCard spec)

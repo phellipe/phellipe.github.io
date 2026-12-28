@@ -1,0 +1,715 @@
+#players3d {
+  pointer-events: none;
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.live > img {
+  visibility: hidden;
+}
+#optVoice:disabled + .sw {
+  opacity: 0.4;
+}
+.filmActions {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  position: absolute;
+  top: max(18px, 3vh);
+  right: 4vw;
+  z-index: 5;
+}
+.filmActions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 42px;
+  padding: 0 0.9em;
+  background: #100807c4;
+  color: var(--pale);
+  border: 1px solid #bb8142a6;
+  border-radius: 5px;
+  z-index: 2;
+}
+#voiceLine {
+  position: absolute;
+  z-index: 5;
+  bottom: 2.6%;
+  left: 1.5%;
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  max-width: 24%;
+  pointer-events: none;
+  padding: 0.44em 0.85em 0.44em 0;
+  color: #fff0de;
+  background: linear-gradient(90deg, transparent, #110907e6 29%, #171008b0 84%, transparent);
+  text-shadow: 0 1px 3px #000;
+  font: 500 clamp(13px, 1.85vh, 22px)/1.25 var(--font);
+  animation: appear 0.18s ease-out;
+}
+#voiceLine b {
+  color: var(--gold);
+  display: block;
+  font:
+    500 0.87em Oswald,
+    sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+#film {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #090505;
+  color: #fff0ce;
+  animation: none;
+  --bar: clamp(44px, 7vh, 104px);
+}
+#film::backdrop {
+  background: black;
+}
+#filmStage,
+#stageLight,
+#film:before,
+#film:after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#film:before {
+  content: '';
+  inset: -8%;
+  background:
+    linear-gradient(90deg, #250e056b, #3820050a 63%, #28160857),
+    var(--venue) center 38% / cover;
+  transform: translateX(var(--pan, 0%)) scale(var(--dolly, 1));
+  filter: saturate(1.18) brightness(0.7) blur(0.42vw);
+}
+#filmStage > img {
+  position: absolute;
+  height: 100%;
+  top: 1%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#film:after {
+  content: '';
+  background:
+    var(--grain),
+    linear-gradient(
+      #050200 0 var(--bar),
+      #15050040 var(--bar),
+      transparent 25%,
+      transparent 58%,
+      #0a0301ec calc(100% - var(--bar)),
+      #050200 calc(100% - var(--bar))
+    ),
+    radial-gradient(ellipse at 50% 43%, transparent 40%, #10050382 78%, #080301ce 100%);
+}
+#filmSpeech,
+#filmChoices,
+#filmEnd,
+.filmTransport,
+.filmHeader {
+  position: absolute;
+  z-index: 1;
+}
+.filmHeader {
+  inset: 0 3.4vw auto;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  font-size: clamp(13px, 1.8vh, 21px);
+}
+#film button:not(.plank) {
+  display: flex;
+  gap: 0.64em;
+  align-items: center;
+  justify-content: center;
+  color: #fce4c1;
+  outline-offset: -2px;
+  min-height: 40px;
+  font-weight: 500;
+}
+#film button:not(.plank):hover {
+  color: white;
+  text-decoration: underline;
+}
+#filmSound,
+#filmPause,
+#filmPrevious {
+  min-width: 40px;
+  font-size: 1.17em;
+}
+#location,
+#filmName,
+#endingCount {
+  font:
+    500 clamp(14px, 1.85vh, 23px) Oswald,
+    sans-serif;
+  color: #f5bf6d;
+  text-transform: uppercase;
+  letter-spacing: 0.145em;
+}
+#location {
+  margin-right: auto;
+}
+#filmSpeech {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  bottom: calc(var(--bar) + 3.5%);
+  width: min(86%, 43em);
+  font-size: clamp(18px, min(2vw, 3.1vh), 42px);
+  text-shadow:
+    0 1px 4px #000,
+    0 2px 10px #0a0201,
+    0 2px 20px #190501;
+}
+#filmName {
+  font-size: 0.78em;
+}
+#filmName:before,
+#filmName:after {
+  content: '';
+  display: inline-block;
+  height: 1px;
+  width: 2.8em;
+  margin: 0 0.8em 0.33em;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+#filmName:after {
+  transform: scaleX(-1);
+}
+#filmSpeech p,
+#filmEnd p {
+  color: #fff4de;
+  line-height: 1.32;
+  font-weight: 500;
+  margin-top: 0.36em;
+  text-wrap: balance;
+}
+#filmNoise:not(:empty) {
+  margin-bottom: 0.65em;
+  font-size: 0.75em;
+  font-style: italic;
+}
+.filmTransport {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.18em, 2vw, 1.5em);
+  bottom: 0;
+  right: 3.4vw;
+  height: var(--bar);
+  font-size: clamp(14px, 1.8vh, 22px);
+}
+#filmNext .icon {
+  order: 2;
+  width: 0.83em;
+  color: var(--gold);
+}
+#filmChoices {
+  inset: auto 0 5.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vw;
+}
+#filmChoices button,
+#filmDone {
+  width: min(38vw, 48vh);
+  font-size: clamp(14px, min(1.68vw, 2.48vh), 34px);
+}
+#filmEnd {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+  text-align: center;
+  background: linear-gradient(#0c0504e8, #160b06e6);
+  animation: appear 0.56s ease-out;
+  font-size: clamp(16px, 2.6vh, 32px);
+}
+#filmEnd h2 {
+  font: 400 clamp(36px, min(7vw, 9vh), 119px)/1.1 var(--display);
+  color: #f3cd8e;
+  margin: 0.33em 0;
+}
+#filmEnd p {
+  max-width: 36em;
+}
+#filmDone {
+  margin-top: 1.8em;
+}
+#stageLight {
+  background: radial-gradient(ellipse at 90% 35%, #ffe4a3, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stageLight.burst {
+    animation: glass-light 2s linear;
+  }
+  #film[data-key='down'] #stageLight.burst {
+    animation-delay: 0.58s;
+  }
+  @keyframes glass-light {
+    0%,
+    18%,
+    58%,
+    79% {
+      opacity: 0.62;
+    }
+    10%,
+    17%,
+    31%,
+    56%,
+    70%,
+    78%,
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 950px), (orientation: portrait) {
+  .rival-art.live {
+    height: 56%;
+  }
+  .cast-art.live {
+    mask-image: linear-gradient(black 40%, transparent 92%);
+  }
+}
+@media (orientation: portrait) {
+  #film {
+    --bar: clamp(48px, 7.2vh, 72px);
+  }
+  #location {
+    font-size: clamp(10px, 2.8vw, 18px);
+    letter-spacing: 0.08em;
+  }
+  .filmHeader {
+    gap: 0.5em;
+  }
+  #filmSpeech {
+    width: 90%;
+    font-size: clamp(17px, 4.8vw, 30px);
+  }
+  #filmChoices {
+    flex-direction: column;
+    bottom: 3%;
+    gap: 0.25em;
+  }
+  #filmChoices button,
+  #filmDone {
+    width: min(85vw, 42vh);
+    font-size: clamp(14px, 2.36vh, 28px);
+  }
+  #filmName {
+    font-size: 0.95em;
+  }
+  #filmStage {
+    bottom: 12%;
+  }
+  #filmStage > img {
+    height: auto;
+    max-width: 161%;
+    bottom: 0;
+    top: auto;
+  }
+  .filmActions {
+    font-size: 13px;
+    top: 10px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #filmSpeech {
+    font-size: 16px;
+    bottom: calc(var(--bar) + 1%);
+  }
+  #filmChoices button,
+  #filmDone {
+    width: min(40vw, 73vh);
+    font-size: 14px;
+  }
+  #filmDone {
+    margin-top: 1em;
+  }
+}
+#speaker {
+  --diam: clamp(66px, min(8.2vw, 14vh), 172px);
+  position: relative;
+  width: var(--diam);
+  height: var(--diam);
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(#7b4924, #200f07 70%);
+  border: 2px solid #f0b76d;
+  box-shadow:
+    0 2px 2px 2px #140902,
+    0 5px 13px #0c0302af;
+  overflow: hidden;
+}
+#speaker canvas {
+  filter: none;
+  pointer-events: none;
+}
+#speaker.live canvas:first-child,
+.no3d #speaker {
+  display: none;
+}
+@media (max-width: 950px), (orientation: portrait) {
+  #voiceLine {
+    width: max-content;
+    max-width: 92%;
+    top: 0.45em;
+    left: 2%;
+    bottom: auto;
+    font-size: 12px;
+    line-height: 1.1;
+    gap: 0.38em;
+    padding: 0 0.7em 0 0;
+    background: linear-gradient(90deg, transparent, #100703e3 14%, #100703c9);
+  }
+  #speaker {
+    --diam: 42px;
+    border-width: 1px;
+  }
+}
+#watchFilm {
+  color: #ffd892;
+  background: #261508de;
+}
+.filmActions button:hover {
+  color: white;
+  border-color: #ffc46f;
+}
+#filmJump {
+  position: absolute;
+  z-index: 2;
+  inset: auto auto 0 3.4vw;
+  width: auto;
+  padding: 0 0.5em 0 0;
+  text-align-last: left;
+  appearance: auto;
+  border-radius: 0;
+  height: var(--bar);
+  font: 500 clamp(14px, 1.85vh, 22px) var(--font);
+  background: #050200;
+  color: #f6c882;
+  border: none;
+  max-width: min(57%, calc(93vw - 128px));
+  cursor: pointer;
+}
+#filmName:empty {
+  display: none;
+}
+#film:not([data-set='dialogue'])::after {
+  background:
+    var(--grain),
+    linear-gradient(
+      #050200 0 var(--bar),
+      transparent var(--bar),
+      transparent 69%,
+      #0a0301bb calc(100% - var(--bar)),
+      #050200 calc(100% - var(--bar))
+    ),
+    radial-gradient(ellipse, transparent 48%, #1004045c 91%, #1408008c);
+}
+#film:not([data-set='dialogue']) #filmStage {
+  bottom: 0;
+}
+#film:not([data-set='dialogue']) #filmSpeech {
+  font-size: clamp(16px, min(1.72vw, 2.68vh), 32px);
+  bottom: calc(var(--bar) + 2%);
+}
+#film:not([data-set='dialogue']) #filmText {
+  margin-top: 0.2em;
+}
+@media (max-width: 500px) {
+  .filmActions {
+    right: 10px;
+    gap: 6px;
+  }
+  .filmActions button {
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .filmActions button .icon {
+    width: 13px;
+  }
+  #film .filmHeader {
+    gap: 4px;
+  }
+  #skipFilm {
+    white-space: nowrap;
+  }
+}
+
+#film:not([data-set='dialogue']) #filmArt {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  object-fit: cover;
+}
+@media (orientation: portrait) {
+  #film:not([data-set='dialogue']) #filmArt {
+    object-fit: contain;
+    background: #0d0806b8;
+  }
+}
+
+/* Keep the choices clear of the subtitles and the two actors' eyes. */
+#filmChoices button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.31em;
+  min-height: 4.48em;
+  width: min(41vw, 29em);
+  padding: 0.7em 0.96em;
+  font-size: clamp(15px, min(2.2vw, 2.6vh), 32px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+#filmChoices small {
+  font: 500 0.76em/1.31 var(--font);
+  letter-spacing: 0.006em;
+  text-transform: none;
+  color: #fff0d1;
+}
+/* Keep the decision and the current line in the same stack as the
+   subtitle wraps. Its bottom edge always clears the chapter selector. */
+.filmCaptions {
+  display: contents;
+}
+#film[data-state='choice'] .filmCaptions {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  bottom: calc(var(--bar) + 2%);
+  inset-inline: 0;
+  gap: clamp(8px, 2.2vh, 26px);
+  z-index: 1;
+}
+#film[data-state='choice'] :is(#filmSpeech, #filmChoices) {
+  position: static;
+  transform: none;
+}
+#film[data-state='choice']::after {
+  background: linear-gradient(
+    #0c0605 0 var(--bar),
+    transparent var(--bar),
+    transparent 42%,
+    #11080bd9 82%,
+    #060406 100%
+  );
+}
+#film:not([data-set='dialogue']) #filmSpeech {
+  font-size: clamp(17px, min(1.9vw, 2.89vh), 36px);
+  width: min(88%, 34em);
+}
+#filmNoise {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#film:is([data-key='knock'], [data-key='abort'], [data-key='taps']) #filmText {
+  color: #ffebbe;
+  font-size: 0.94em;
+  font-style: italic;
+}
+#film[data-key$='Hand'] #filmSpeech {
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
+}
+@media (orientation: portrait) {
+  #filmChoices {
+    gap: 0.68em;
+  }
+  #filmChoices button {
+    width: min(87vw, 53vh);
+    font-size: clamp(14px, 2.1vh, 23px);
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #filmChoices button {
+    font-size: 14px;
+    min-height: 4.28em;
+    padding: 0.33em 0.55em;
+  }
+}
+
+#filmTitle {
+  display: none;
+  position: absolute;
+  inset: auto 0 13%;
+  text-align: center;
+  color: #f7cc8d;
+  font: 400 clamp(20px, min(6vw, 10.5vh), 157px)/1.08 var(--display);
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0.033em 0 #773e1a,
+    0 0.06em 0 #351907,
+    0 0.09em 0.26em #080405;
+  z-index: 1;
+  pointer-events: none;
+}
+#film[data-key='rideIn'] #filmTitle {
+  display: block;
+  animation: opening-credits 3.57s both;
+}
+@keyframes opening-credits {
+  0% {
+    opacity: 0;
+    transform: scale(0.924);
+  }
+  23%,
+  83% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@media (orientation: portrait) {
+  #filmTitle {
+    font-size: min(10vw, 8vh);
+    padding: 0 9%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #film[data-key='rideIn'] #filmTitle {
+    animation: none;
+  }
+}
+
+#filmResume {
+  position: absolute;
+  inset: var(--bar) 0;
+  z-index: 3;
+  flex-direction: column;
+  background: linear-gradient(transparent 15%, #19090155 62%, transparent 86%);
+}
+#film #filmResume:hover {
+  text-decoration: none;
+}
+#film #filmResume:focus-visible {
+  outline: none;
+}
+#film #filmResume:focus-visible #resumeAction {
+  outline: 2px solid #e4bc81;
+  outline-offset: 4px;
+}
+#resumeAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.68em;
+  font: 500 clamp(16px, 2.48vh, 29px) var(--font);
+  border: 1px solid #b07b43;
+  background: #120907e0;
+  border-radius: 3px;
+  padding: 0.74em 1.41em;
+  box-shadow: 0 8px 29px #1b080652;
+}
+#resumeAction .icon {
+  color: #f8c072;
+}
+#filmResume:hover #resumeAction {
+  border-color: #ffe3b3;
+  background: #32190af0;
+}
+#resumeTitle {
+  font: 400 clamp(34px, min(7vw, 14vh), 128px)/1.13 var(--display);
+  color: #ffc981;
+  text-shadow:
+    0 0.034em #804d21,
+    0 0.06em #291304,
+    0 0.12em 0.22em #0a0202;
+  text-wrap: balance;
+  margin: 0 4% 0.36em;
+}
+#film:not([data-state='start']) #resumeTitle {
+  display: none;
+}
+#film[data-state='start'] #filmResume {
+  justify-content: flex-end;
+  padding: 0 0 min(12vh, 11vw);
+  background: linear-gradient(transparent 21%, #1b080a6b 62%, #0d0407e3 100%);
+}
+#film[data-paused='true'] #filmChoices {
+  display: none;
+}
+#film[data-paused='true'] #filmTitle {
+  visibility: hidden;
+}
+
+@media (orientation: portrait) {
+  #film[data-state='start'] #filmResume {
+    padding-bottom: 19%;
+  }
+  #resumeTitle {
+    font-size: clamp(36px, 12vw, 89px);
+  }
+}
+@media (max-width: 640px), (orientation: portrait) {
+  #filmJump {
+    font-family: Oswald, sans-serif;
+    font-size: clamp(13px, 3.75vw, 16px);
+    max-width: min(64%, calc(93vw - 118px));
+    padding-right: 1.12em;
+    appearance: none;
+    background:
+      linear-gradient(45deg, transparent 45%, currentColor 46% 62%, transparent 63%) right 0.53em center /
+        0.36em 0.36em no-repeat,
+      linear-gradient(-45deg, transparent 45%, currentColor 46% 62%, transparent 63%) right 0.22em center /
+        0.36em 0.36em no-repeat,
+      #050200;
+  }
+}
+@media (max-width: 500px) {
+  #film .filmHeader #location {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .filmTransport {
+    gap: 0;
+  }
+  #film .filmHeader {
+    font-size: 13px;
+  }
+  #filmSound,
+  #filmPause {
+    min-width: 34px;
+  }
+}
+
+#resumeTitle.chapterTitle {
+  font-size: clamp(29px, min(5.7vw, 11vh), 104px);
+  max-width: 92%;
+}
+@media (orientation: portrait) {
+  #resumeTitle.chapterTitle {
+    font-size: clamp(27px, 9vw, 72px);
+    max-width: 88%;
+  }
+}

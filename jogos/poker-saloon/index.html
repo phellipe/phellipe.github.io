@@ -1,0 +1,517 @@
+<!doctype html>
+<!-- Gerado por tools/poker.mjs. Não edite: mude o projeto do jogo e importe de novo. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#150d08" />
+    <title>Poker Saloon: Texas Hold’em em 3D no navegador</title>
+    <meta name="description" content="Jogue Texas Hold’em em 3D no navegador, sem cadastro: cinco rivais, campanha de velho oeste e um filme interativo. As fichas são virtuais. Por João Phellipe." />
+    <link rel="canonical" href="https://phellipe.eti.br/jogos/poker-saloon/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://phellipe.eti.br/jogos/poker-saloon/" />
+    <meta property="og:title" content="Poker Saloon: Texas Hold’em em 3D no navegador" />
+    <meta property="og:description" content="Jogue Texas Hold’em em 3D no navegador, sem cadastro: cinco rivais, campanha de velho oeste e um filme interativo. As fichas são virtuais. Por João Phellipe." />
+    <meta property="og:image" content="https://phellipe.eti.br/assets/social/og-poker-saloon-1200x630.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","@id":"https://phellipe.eti.br/jogos/poker-saloon/#jogo","name":"Poker Saloon","url":"https://phellipe.eti.br/jogos/poker-saloon/","description":"Jogue Texas Hold’em em 3D no navegador, sem cadastro: cinco rivais, campanha de velho oeste e um filme interativo. As fichas são virtuais. Por João Phellipe.","inLanguage":"pt-BR","image":"https://phellipe.eti.br/assets/social/og-poker-saloon-1200x630.jpg","gamePlatform":"Web","applicationCategory":"GameApplication","operatingSystem":"Web","isAccessibleForFree":true,"creator":{"@type":"Person","@id":"https://phellipe.eti.br/#joao","name":"João Phellipe","url":"https://phellipe.eti.br/"}}</script>
+    <link rel="icon" href="assets/spade.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/frontier.webp" as="image" />
+    <link rel="preload" href="assets/wordmark.webp" as="image" />
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="src/frontier.css" />
+    <link rel="stylesheet" href="src/legends.css" />
+    <link rel="stylesheet" href="src/replay.css" />
+    <link rel="stylesheet" href="src/story.css" />
+    <style>
+      .portfolio { position: absolute; z-index: 5; top: 14px; left: 18px; padding: 6px 0; color: #f6ead3; font: 600 14px/1.3 Outfit, system-ui, sans-serif; text-underline-offset: 3px; text-shadow: 0 1px 6px #000; }
+      .portfolio:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+      .carregando { position: fixed; z-index: 60; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50%; padding: 9px 16px; background: #150d08; color: #f6ead3; font: 600 15px/1.3 Outfit, system-ui, sans-serif; text-align: center; }
+    </style>
+    <script src="game.bundle.js" defer onload="document.getElementById('carregando').remove()" onerror="document.getElementById('carregando').textContent = 'O jogo não carregou. Recarregue a página.'"></script>
+  </head>
+  <body>
+    <p class="carregando" id="carregando" role="status">Carregando o jogo (17 MB)…</p>
+    <section id="startScreen" aria-label="Menu principal">
+      <div id="home">
+        <div id="dust" aria-hidden="true"></div>
+        <a class="portfolio" href="/#poquer">phellipe.eti.br</a>
+        <div class="utilities">
+          <button
+            class="round"
+            id="homeReplay"
+            aria-label="Rever última mão"
+            title="Rever última mão"
+            data-icon="replay"
+            hidden
+          ></button>
+          <button
+            class="round"
+            id="lobbyOptions"
+            aria-label="Configurações"
+            title="Configurações"
+            data-icon="settings"
+          ></button>
+          <button
+            class="round"
+            id="lobbySound"
+            aria-label="Ativar som"
+            title="Ativar som"
+            data-icon="mute"
+          ></button>
+          <button
+            class="round fullscreen"
+            aria-label="Tela cheia"
+            title="Tela cheia"
+            data-icon="expand"
+          ></button>
+        </div>
+        <main class="western-menu">
+          <h1>
+            <img class="logo" src="assets/wordmark.webp" alt="Texas Hold’em" draggable="false" />
+            <span class="emblem"
+              ><img src="assets/emblem.webp" alt="" />No Limit<img src="assets/emblem.webp" alt=""
+            /></span>
+          </h1>
+          <nav class="planks" aria-label="Jogar">
+            <button class="plank red" id="campaignOpen">Modo história</button>
+            <button class="plank" id="quick">Partida rápida</button>
+            <button class="plank" id="duelOpen">Duelo de lendas</button>
+            <button class="plank" id="customOpen">Criar mesa</button>
+          </nav>
+          <nav class="library" aria-label="Opções">
+            <button id="how" data-icon="book">Como jogar</button>
+            <span></span>
+            <button id="btnStartStats" data-icon="stats">Estatísticas</button>
+          </nav>
+        </main>
+        <button class="vault-link" id="vaultOpen">
+          <span class="mini-fan" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></span>
+          <span>Baralhos <b id="homeCount"></b></span>
+        </button>
+      </div>
+      <section id="arena" hidden aria-label="Duelo de lendas">
+        <button data-back data-icon="back">Voltar</button>
+        <button id="arenaVault" class="legend-shortcut" data-icon="cards">Baralhos</button>
+        <div class="rival-art" aria-hidden="true"></div>
+        <div class="duel-details">
+          <span class="legend-kicker">Duelo de lendas</span>
+          <h2 id="rivalName"></h2>
+          <h3 id="rivalTitle"></h3>
+          <p id="rivalLine"></p>
+          <p id="rivalStyle"></p>
+          <button id="rivalPrize">
+            <canvas aria-hidden="true"></canvas>
+            <span><small></small><strong></strong></span>
+          </button>
+          <button id="challenge" class="plank red">Duelar</button>
+          <span class="duel-rule">Vence quem ganhar três mãos primeiro.</span>
+        </div>
+        <div class="rivals">
+          <div class="roster-heading"><span>Escolha seu rival</span><span id="record"></span></div>
+          <nav id="roster" aria-label="Lendas"></nav>
+        </div>
+      </section>
+      <section id="vault" hidden aria-label="Coleção de baralhos">
+        <button data-back data-icon="back">Voltar</button>
+        <button class="legend-shortcut" id="vaultArena" data-icon="trophy">Duelos</button>
+        <div class="display-case">
+          <button id="deckStage" aria-label="Virar carta">
+            <canvas id="flatDeck" aria-hidden="true"></canvas>
+          </button>
+          <span data-icon="flip">Clique na carta para virar</span>
+        </div>
+        <div class="vault-copy">
+          <div class="legend-kicker">Baralhos <span id="vaultCount"></span></div>
+          <h2 id="deckTitle"></h2>
+          <p id="deckStory"></p>
+          <button class="plank red" id="equip"></button>
+        </div>
+        <nav id="shelf" aria-label="Baralhos da coleção"></nav>
+      </section>
+      <section id="campaign" hidden aria-label="Campanha">
+        <button data-back data-icon="back">Voltar</button>
+        <div class="filmActions">
+        <button id="watchFilm" data-icon="play">Ver filme</button>
+        <button id="replayFinal" data-icon="replay" hidden>Rever final</button>
+        </div>
+        <div class="cast-art" aria-hidden="true"></div>
+        <div class="story">
+          <div class="chapter-label" id="chapterLabel"></div>
+          <h2 id="chapterTitle"></h2>
+          <p id="chapterStory"></p>
+          <strong id="chapterGoal" data-icon="trophy"><span></span></strong>
+          <button class="plank red" id="chapterPlay"></button>
+          <p id="checkpoint"></p>
+        </div>
+        <nav id="route" aria-label="Capítulos"></nav>
+      </section>
+      <div id="custom" class="lobby" hidden>
+        <div class="saloon" aria-hidden="true"></div>
+        <button data-back data-icon="back">Voltar</button>
+        <div id="showcase">
+          <h1>
+            <img
+              src="assets/title.webp"
+              alt="Texas Hold'em — No Limit"
+              width="1681"
+              height="935"
+              draggable="false"
+            />
+          </h1>
+          <div id="stillLife" aria-hidden="true"></div>
+        </div>
+        <main class="setup framed">
+          <span class="filigree top" aria-hidden="true"></span
+          ><span class="filigree bottom" aria-hidden="true"></span>
+          <h2><i></i>Nova partida<i></i></h2>
+          <div class="select venue" data-icon="down">
+            <select id="venue" aria-label="Cenário da mesa"></select>
+          </div>
+          <div class="field">
+            <span class="label">Modo de jogo</span>
+            <div class="seg modes" id="modeSeg" role="group" aria-label="Modo de jogo">
+              <button data-v="cash" data-icon="coins">Cash Game</button>
+              <button data-v="tournament" data-icon="trophy">Torneio</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Oponentes</span>
+            <div class="seg" id="oppSeg" role="group" aria-label="Número de oponentes">
+              <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button
+              ><button data-v="4">4</button><button data-v="5">5</button>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label class="label" for="stackInput">Fichas iniciais</label>
+              <div class="stepper">
+                <button id="minus" aria-label="Diminuir fichas" data-icon="minus"></button>
+                <input
+                  id="stackInput"
+                  type="number"
+                  inputmode="numeric"
+                  min="100"
+                  max="1000000"
+                  step="100"
+                  value="1000"
+                />
+                <button id="plus" aria-label="Aumentar fichas" data-icon="plus"></button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="blindSel" id="blindLabel">Blinds</label>
+              <div class="select" data-icon="down">
+                <select id="blindSel">
+                  <option value="5/10">5 / 10</option>
+                  <option value="10/20" selected>10 / 20</option>
+                  <option value="25/50">25 / 50</option>
+                  <option value="50/100">50 / 100</option>
+                  <option value="100/200">100 / 200</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Velocidade dos bots</span>
+            <div class="seg speed" id="speedSeg" role="group" aria-label="Velocidade dos bots">
+              <button data-v="slow">Lenta</button><button data-v="normal">Normal</button
+              ><button data-v="fast">Rápida</button>
+            </div>
+          </div>
+          <button class="play" id="btnPlay"><i></i><span data-icon="play">Jogar</span><i></i></button>
+        </main>
+      </div>
+    </section>
+    <div class="app" id="app" hidden>
+      <header class="topbar">
+        <img class="wordmark" src="assets/wordmark.webp" width="108" height="60" alt="Texas Hold'em" />
+        <div class="pills">
+          <span class="pill hide-sm" id="modePill">Cash Game</span>
+          <span class="pill" id="handPill">Mão <b>#0</b></span>
+          <span class="pill" id="blindPill">Blinds <b>10/20</b></span>
+        </div>
+        <span class="street" id="street" aria-live="polite"></span>
+        <nav class="top-actions" aria-label="Mesa">
+          <button id="btnLog" title="Histórico da mesa (L)" aria-label="Histórico" data-icon="history">
+            <span>Histórico</span>
+          </button>
+          <button
+            id="view"
+            title="Visão da mesa"
+            aria-label="Visão em primeira pessoa"
+            data-icon="camera"
+            aria-pressed="true"
+          ></button>
+          <button id="btnStats" title="Estatísticas" aria-label="Estatísticas" data-icon="stats"></button>
+          <button
+            id="btnSettings"
+            title="Configurações"
+            aria-label="Configurações"
+            data-icon="settings"
+          ></button>
+          <button id="btnQuit" title="Sair da mesa" aria-label="Sair da mesa" data-icon="exit">
+            <span>Sair</span>
+          </button>
+        </nav>
+      </header>
+      <section id="duelScore" aria-label="Placar do duelo" aria-live="polite" hidden></section>
+      <main class="table-area" id="tableArea" aria-label="Mesa de pôquer">
+        <div id="voiceLine" role="status" hidden>
+          <div id="speaker" aria-hidden="true"><canvas width="220" height="220"></canvas></div>
+          <div><b></b><span></span></div>
+        </div>
+        <div id="cast" aria-hidden="true"></div>
+        <div id="table" aria-hidden="true"></div>
+        <div class="center" id="center">
+          <div class="pot empty" id="pot">
+            <span class="chips" id="potChips"></span><span>Pote <b id="potAmount">0</b></span>
+          </div>
+          <div class="board" id="board" aria-label="Cartas comunitárias">
+            <div class="slot"></div>
+            <div class="slot"></div>
+            <div class="slot"></div>
+            <div class="slot"></div>
+            <div class="slot"></div>
+          </div>
+          <div class="sidepots" id="sidePots"></div>
+          <div class="table-info" id="tableInfo"></div>
+        </div>
+        <div id="layer"></div>
+        <div class="dealer-btn" id="dealerBtn" style="opacity: 0">D</div>
+        <div id="phase" aria-hidden="true">
+          <div class="phase-strip"><strong id="phaseTitle"></strong><small id="phaseDetail"></small></div>
+        </div>
+        <div class="banner" id="banner" role="status"></div>
+      </main>
+      <footer class="hud" id="hud">
+        <section id="runout" hidden aria-label="Chances com as cartas abertas" aria-live="polite">
+          <div class="odds-title">
+            <strong>All-in</strong><span class="odds-label"></span><span class="odds-tie"></span>
+          </div>
+          <div class="odds-players"></div>
+        </section>
+        <div class="hud-inner">
+          <div class="status">
+            <div class="my-hand" id="myHand" aria-live="polite">&nbsp;</div>
+            <div
+              class="equity off"
+              id="equityBox"
+              title="Estimativa Monte Carlo contra os oponentes ainda na mão, com cartas aleatórias"
+            >
+              <span id="equityText">Chance de vitória: –</span>
+              <div class="eq-bar"><i id="equityBar"></i></div>
+            </div>
+          </div>
+          <div class="act-zone">
+            <div class="controls disabled" id="controls">
+              <div class="raise-box" id="raiseBox">
+                <div class="presets" id="presets">
+                  <button data-p="min" disabled>Mín</button>
+                  <button data-p="0.5" disabled>½ Pote</button>
+                  <button data-p="0.75" disabled>¾ Pote</button>
+                  <button data-p="1" disabled>Pote</button>
+                  <button data-p="allin" disabled>All-in</button>
+                </div>
+                <div class="slider-row">
+                  <input
+                    type="range"
+                    id="raiseSlider"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="0"
+                    disabled
+                    aria-label="Valor da aposta"
+                  />
+                  <input
+                    type="number"
+                    id="raiseInput"
+                    inputmode="numeric"
+                    min="0"
+                    step="1"
+                    value="0"
+                    disabled
+                    aria-label="Valor da aposta"
+                  />
+                </div>
+              </div>
+              <div class="main-btns">
+                <button class="act fold" id="btnFold" disabled>Desistir<kbd>F</kbd></button>
+                <button class="act call" id="btnCall" disabled>Check<kbd>C</kbd></button>
+                <button class="act raise" id="btnRaise" disabled>Aumentar<kbd>R</kbd></button>
+              </div>
+            </div>
+            <div class="between" id="between" hidden>
+              <div class="between-msg" id="betweenMsg"></div>
+              <div class="between-btns">
+                <button class="act ghost" id="btnSkip" hidden>Pular</button>
+                <button class="act raise" id="btnRebuy" hidden>Recomprar</button>
+                <button class="act primary" id="btnNext" hidden>
+                  Próxima mão<kbd>N</kbd><i class="countdown" id="countdown"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <aside class="drawer" id="logPanel" aria-label="Histórico">
+        <div class="drawer-head">
+          <h3>Histórico da mesa</h3>
+          <button class="close-btn" id="btnLogClose" aria-label="Fechar">✕</button>
+        </div>
+        <button class="btn replay-link" id="btnReplay" data-icon="replay" disabled>Rever última mão</button>
+        <div class="log-list" id="logList"></div>
+      </aside>
+    </div>
+    <dialog id="settingsPop" class="framed" aria-label="Configurações">
+      <button class="close-btn" id="settingsClose" aria-label="Fechar" data-icon="close"></button>
+      <h2>Configurações</h2>
+      <div class="field" id="gameSpeed">
+        <span class="label">Velocidade dos bots</span>
+        <div class="seg speed" id="speedSeg2" role="group" aria-label="Velocidade dos bots">
+          <button data-v="slow">Lenta</button><button data-v="normal">Normal</button
+          ><button data-v="fast">Rápida</button>
+        </div>
+      </div>
+      <label class="toggle"
+        ><span>Mostrar chance de vitória</span><input type="checkbox" id="optEquity" /><span class="sw"></span
+      ></label>
+      <label class="toggle"
+        ><span>Avançar mão automaticamente</span><input type="checkbox" id="optAuto" /><span class="sw"></span
+      ></label>
+      <label class="toggle"
+        ><span>Som do jogo</span><input type="checkbox" id="optSound" /><span class="sw"></span
+      ></label>
+      <label class="toggle">
+        <span>Vozes dos personagens</span><input type="checkbox" id="optVoice" /><span class="sw"></span>
+      </label>
+      <label class="toggle">
+        <span>Trilha sonora</span><input type="checkbox" id="optMusic" /><span class="sw"></span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn" id="rules" data-icon="book">Como jogar</button>
+        <button class="btn primary" id="done">Pronto</button>
+      </div>
+    </dialog>
+    <div class="toasts" id="toasts" role="status"></div>
+    <dialog id="modal" class="framed"><div id="modalCard"></div></dialog>
+    <dialog id="film" aria-label="A última badalada">
+      <div id="filmStage" aria-hidden="true"><img alt="" id="filmArt" /></div>
+      <div id="stageLight"></div>
+      <div id="filmTitle" aria-hidden="true">A última badalada</div>
+      <div class="filmHeader">
+        <span id="location"></span>
+        <button id="filmPause" aria-keyshortcuts="Space" aria-label="Pausar cena"></button>
+        <button id="filmSound" aria-label="Som"></button>
+        <button id="skipFilm">Pular cena</button>
+      </div>
+      <div class="filmCaptions">
+        <div id="filmSpeech" role="status">
+          <div id="filmNoise"></div>
+          <b id="filmName"></b>
+          <p id="filmText"></p>
+        </div>
+        <div id="filmChoices" hidden>
+          <button id="trustVesper" class="plank red">Esperar as duas batidas<small>Dar tempo à Ruby. Arriscar a vida do seu pai.</small></button>
+          <button id="giveBook" class="plank">Bater uma vez<small>Chamar Ruby de volta sem Tomás. Salvar seu pai.</small></button>
+        </div>
+      </div>
+      <select id="filmJump" aria-label="Ir para cena" hidden></select>
+      <div class="filmTransport">
+        <button id="filmPrevious" data-icon="previous" aria-keyshortcuts="ArrowLeft" aria-label="Cena anterior" title="Voltar uma cena"></button>
+        <button id="filmNext" data-icon="play" aria-keyshortcuts="ArrowRight">Avançar</button>
+      </div>
+      <button id="filmResume" hidden><span id="resumeTitle">A última badalada</span><span id="resumeAction" data-icon="play"><span id="resumeActionText"></span></span></button>
+      <div id="filmEnd" hidden>
+        <span id="endingCount"></span>
+        <h2 id="endingTitle"></h2>
+        <p id="endingText"></p>
+        <button id="filmDone" class="plank red">Continuar</button>
+      </div>
+    </dialog>
+    <template id="instructions">
+      <h2>Como jogar</h2>
+      <div class="instructions">
+        <p>
+          Vença o pote formando a melhor mão de cinco cartas ou fazendo todos os adversários desistirem. As
+          fichas são virtuais.
+        </p>
+        <h3>Uma rodada de Texas Hold’em</h3>
+        <ol>
+          <li>
+            Dois jogadores colocam as apostas obrigatórias, o small blind (SB) e o big blind (BB). A ficha D
+            indica o distribuidor.
+          </li>
+          <li>
+            Você recebe duas cartas. Na sua vez, pague a aposta, aumente o valor ou desista. Se ninguém apostou,
+            dê check para passar a vez sem pagar.
+          </li>
+          <li>
+            O flop abre três cartas comunitárias. O turn abre a quarta e o river, a quinta. Há uma rodada de
+            apostas a cada etapa.
+          </li>
+          <li>
+            Quem ficar até o final combina as cartas da mesa com nenhuma, uma ou duas das próprias cartas. Mãos
+            iguais dividem o pote.
+          </li>
+        </ol>
+        <h3>Da mão mais forte à mais fraca</h3>
+        <ol class="ranks">
+          <li><b>Royal flush</b> Do 10 ao ás, do mesmo naipe</li>
+          <li><b>Straight flush</b> Sequência do mesmo naipe</li>
+          <li><b>Quadra</b> Quatro cartas de valor igual</li>
+          <li><b>Full house</b> Uma trinca e um par</li>
+          <li><b>Flush</b> Cinco cartas do mesmo naipe</li>
+          <li><b>Sequência</b> Cinco valores consecutivos</li>
+          <li><b>Trinca</b> Três cartas de valor igual</li>
+          <li><b>Dois pares</b> Dois pares distintos</li>
+          <li><b>Par</b> Duas cartas de valor igual</li>
+          <li><b>Carta alta</b> Vale a maior carta</li>
+        </ol>
+        <h3>Modos de jogo</h3>
+        <p>
+          No <b>Cash Game</b>, os blinds são fixos. Você pode recomprar fichas e os bots sem fichas são
+          substituídos.
+        </p>
+        <p>
+          No <b>Torneio</b>, os blinds sobem a cada oito mãos. Quem perde todas as fichas sai da mesa. Vence
+          quem ficar com todas elas.
+        </p>
+        <p>
+          No <b>Modo história</b>, vença os desafios de três mesas. Cada mão concluída salva seu saldo e o próximo
+          lugar do botão. Perdeu todas as fichas? O capítulo começa de novo. Depois da última mesa, sua escolha
+          muda o final. Use <b>Ver filme</b> para assistir à história sem jogar ou alterar o progresso. Volte à campanha e clique em <b>Rever final</b> para experimentar a outra opção.
+        </p>
+        <p>
+          Use o botão da câmera, quando disponível, para alternar entre a vista de cima e a visão em primeira pessoa. Em
+          <b>Criar mesa</b>, escolha o cenário na lista acima do modo de jogo.
+        </p>
+        <p>
+          No <b>Duelo de lendas</b>, cada mão ganha vale um ponto. Empates não pontuam. As fichas voltam a 1.000
+          por jogador a cada mão, mesmo depois de um all-in. Chegue a três pontos para ganhar o baralho do
+          rival. O placar vale até sair do duelo. No cemitério, Silas oferece o baralho <b>Réquiem</b>.
+        </p>
+        <p>
+          Em <b>Baralhos</b>, clique na carta para virar e equipe sua favorita. Para rever a última mão
+          encerrada, abra o Histórico ou use o ícone de replay no menu.
+        </p>
+        <p>
+          Em um <b>all-in com cartas abertas</b>, a barra mostra a chance de cada jogador ter a melhor mão
+          sozinho. Empates aparecem à parte. O cálculo usa simulação no pré-flop e todas as combinações
+          possíveis a partir do flop. Potes paralelos podem ter vencedores diferentes.
+        </p>
+        <h3>Teclas de atalho</h3>
+        <p>
+          <kbd>F</kbd> Desistir · <kbd>C</kbd> Pagar ou dar check · <kbd>R</kbd> Apostar ou aumentar ·
+          <kbd>A</kbd> Selecionar all-in · <kbd>N</kbd> Próxima mão · <kbd>L</kbd> Histórico
+        </p>
+      </div>
+      <div class="modal-actions"><button class="btn primary" id="mClose">Entendi</button></div>
+    </template>
+  </body>
+</html>

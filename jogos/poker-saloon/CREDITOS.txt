@@ -1,0 +1,15 @@
+Poker Saloon, por João Phellipe
+https://phellipe.eti.br/jogos/poker-saloon/
+
+Ilustrações geradas com ImageGen (IA).
+Vozes sintéticas: Qwen3-TTS e OmniVoice BR-PT v1.5 (Apache 2.0).
+Música original, com notas isoladas de bibliotecas CC0 1.0.
+
+Efeitos da rua, Freesound, CC0 1.0:
+- "Crowd in panic", IENBA, https://freesound.org/people/IENBA/sounds/491405/
+- "woman scream.wav", starnezio, https://freesound.org/people/starnezio/sounds/609973/
+- "wood_18c_trekkingboots_run.wav", sturmankin, https://freesound.org/people/sturmankin/sounds/273409/
+- "Footsteps Running On Wooden Floor Fast Pace.wav", ralph.whitehead, https://freesound.org/people/ralph.whitehead/sounds/565713/
+
+Three.js: licença MIT, em assets/three-LICENSE.txt.
+Fontes Cinzel, Oswald, Outfit e Rye: SIL Open Font License, em assets/*-OFL.txt.

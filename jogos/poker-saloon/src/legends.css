@@ -1,0 +1,1191 @@
+[data-room='storm'] {
+  --venue: url(../assets/locations/storm.webp);
+}
+#home .utilities {
+  align-items: center;
+  gap: 9px;
+}
+#home .utilities .round {
+  background: radial-gradient(ellipse at 50% 20%, #472711f7, #110905 76%);
+}
+#home .utilities .round:first-child:not([hidden]) {
+  margin-right: 1vw;
+}
+#home .utilities .round:enabled:hover {
+  border-color: var(--gold);
+  filter: brightness(1.3);
+}
+.vault-link {
+  position: absolute;
+  bottom: 5%;
+  right: 4%;
+  gap: 1.1em;
+  z-index: 2;
+  font:
+    550 clamp(15px, min(1.35vw, 2.5vh), 24px) Oswald,
+    sans-serif;
+  text-shadow: 0 2px 3px #070504;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  padding: 0.5em 1.25em 0.5em 1em;
+  border-block: 1px solid #e7b57177;
+  background: linear-gradient(90deg, #17090405, #1a0a04ed 30%, #110804f2 93%, #10080688);
+}
+.vault-link b {
+  font-weight: 500;
+  color: #ffce84;
+  margin-left: 0.33em;
+}
+.vault-link:hover,
+.legend-shortcut:hover {
+  color: var(--gold);
+}
+.mini-fan {
+  display: block;
+  position: relative;
+  width: 3.35em;
+  height: 1.8em;
+}
+.mini-fan canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.19em;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  border-radius: 6%;
+  box-shadow: 0 3px 7px #110400af;
+  transform-origin: 50% 110%;
+  transition: transform 0.33s;
+}
+.mini-fan canvas:nth-child(2) {
+  transform: translate(-50%, -56%);
+  z-index: 1;
+}
+.mini-fan canvas:last-child {
+  transform: translate(-50%, -50%) rotate(24deg);
+}
+.vault-link:hover canvas:first-child {
+  transform: translate(-50%, -50%) rotate(-36deg);
+}
+.vault-link:hover canvas:last-child {
+  transform: translate(-50%, -50%) rotate(36deg);
+}
+.vault-link:hover canvas:nth-child(2) {
+  transform: translate(-50%, -70%);
+}
+#arena,
+#vault {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  min-height: 560px;
+  background: #0c0806;
+  --side: clamp(36px, 7.3vw, 190px);
+  --base: clamp(15px, min(1.45vw, 2.36vh), 28px);
+}
+#arena:before,
+#vault:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+#arena:before {
+  background: var(--venue) center top/cover;
+  filter: saturate(1.15);
+}
+#arena:after,
+#vault:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #0b0706ec, #140c08bd 30%, transparent 63%),
+    linear-gradient(0deg, #090606 2%, #0b0706ef 16%, transparent 43%, transparent 83%, #05070996);
+}
+#arena[data-room='storm']:after {
+  background:
+    linear-gradient(90deg, #040d17de, #030a14b0 27%, transparent 65%),
+    linear-gradient(0deg, #03070b 1%, #06111aef 17%, transparent 42%, transparent 88%, #040c136a);
+}
+.legend-shortcut {
+  position: absolute;
+  z-index: 3;
+  right: max(2.8vw, 16px);
+  top: max(2.5vh, 10px);
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000;
+  min-height: 44px;
+  font-size: 17px;
+  color: #fff0d1;
+  filter: drop-shadow(0 2px 4px #090501);
+}
+.legend-shortcut svg {
+  color: var(--gold);
+}
+.rival-art {
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 37%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  mask-image: linear-gradient(black 55%, transparent 91%);
+}
+.rival-art img {
+  height: min(88vh, 64vw);
+  margin-top: 4vh;
+  filter: drop-shadow(4px 5px 24px #000b);
+  animation: enter-rival 0.5s cubic-bezier(0.22, 0.75, 0.32, 1);
+}
+@keyframes enter-rival {
+  from {
+    opacity: 0.15;
+    transform: translateX(20px) scale(0.96);
+  }
+}
+.duel-details,
+.vault-copy {
+  position: absolute;
+  top: 42%;
+  left: var(--side);
+  width: 42%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-shadow: 0 2px 9px #060201ab;
+  font-size: var(--base);
+}
+.legend-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  white-space: nowrap;
+  color: var(--gold);
+  font:
+    550 0.96em Oswald,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.legend-kicker:before {
+  content: '';
+  width: 2.75em;
+  height: 2px;
+  background: linear-gradient(90deg, #e7982a, #ffe3a5);
+}
+.duel-details h2,
+.vault-copy h2 {
+  font: 400 min(8vw, 12.6vh)/1.05 var(--display);
+  margin: 0.12em 0 0.055em;
+  color: #fff0cd;
+}
+.duel-details h3 {
+  text-transform: uppercase;
+  font: 800 min(1.8vw, 3.5vh)/1.45 var(--title);
+  color: var(--pale);
+  letter-spacing: 0.075em;
+}
+.duel-details p {
+  line-height: 1.4;
+  max-width: 21em;
+}
+#rivalLine {
+  font-size: 1.09em;
+  font-weight: 500;
+  margin-top: 1em;
+  text-wrap: balance;
+}
+#rivalStyle {
+  font-size: 0.88em;
+  color: #dbc9ae;
+  margin-top: 0.32em;
+}
+#rivalPrize {
+  margin-block: 1.22em 1.12em;
+  display: flex;
+  gap: 0.98em;
+  text-align: left;
+}
+#rivalPrize canvas {
+  width: 2.8em;
+  transform: rotate(-9deg);
+  border-radius: 7%;
+  box-shadow: 0 3px 9px #000b;
+  transition: transform 0.2s;
+}
+#rivalPrize:hover canvas {
+  transform: rotate(1deg) scale(1.07);
+}
+#rivalPrize span {
+  display: grid;
+}
+#rivalPrize small {
+  font-size: 0.72em;
+  letter-spacing: 0.095em;
+  color: #e7d5bd;
+  text-transform: uppercase;
+  margin-bottom: 0.18em;
+}
+#rivalPrize strong {
+  font: 800 1.13em var(--title);
+  color: #ffd480;
+}
+#rivalPrize strong:after {
+  content: ' ›';
+  font-family: var(--font);
+  padding-left: 0.15em;
+}
+#challenge,
+#equip {
+  width: min(42vh, 91%, 31vw);
+  font-size: min(2.7vh, 2vw);
+}
+.duel-rule {
+  font-size: 0.82em;
+  color: #ecdcc3;
+  margin-top: 0.54em;
+}
+.rivals {
+  position: absolute;
+  bottom: 3.6%;
+  width: min(87%, 122vh);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.roster-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  margin-bottom: 1.65vh;
+  letter-spacing: 0.1em;
+  color: #ead5b6;
+  font:
+    500 clamp(14px, 1.8vh, 24px) Oswald,
+    sans-serif;
+  text-transform: uppercase;
+}
+.roster-heading:before {
+  content: '';
+  flex: 1;
+  order: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #b68642aa, #fae7ba33, #b68642aa);
+}
+#record {
+  order: 2;
+  color: var(--gold);
+  text-align: right;
+}
+#roster {
+  display: grid;
+  gap: 1.5vw;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#roster button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.36em;
+  background: linear-gradient(180deg, #9d733e1a, transparent);
+  border-top: 2px solid #c99b5991;
+  font:
+    500 clamp(14px, 2.1vh, 25px) Oswald,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  color: #e5d3b8;
+}
+#roster button span {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 10.8vh;
+  background: radial-gradient(ellipse, #97765d78, #120b0a00 82%);
+  mask-image: linear-gradient(black 78%, transparent);
+}
+#roster button img {
+  height: 180%;
+  transition: transform 0.22s;
+  filter: saturate(0.7) brightness(0.84);
+}
+#roster button .icon {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  color: var(--gold);
+  filter: drop-shadow(0 1px 3px #000);
+}
+#roster button[aria-pressed='true'] {
+  background: linear-gradient(180deg, #c0753091, #88472121 80%, transparent);
+  border-color: var(--gold);
+  color: #ffcf7b;
+}
+#roster button:is([aria-pressed='true'], :hover) img {
+  transform: scale(1.08);
+  filter: brightness(1.13);
+}
+#roster button:hover {
+  border-color: #ffc980;
+}
+#vault:before {
+  background:
+    linear-gradient(90deg, #130b04a2, #100a07e6 71%),
+    url(../assets/locations/palace.webp) center/cover;
+  filter: blur(5px) saturate(0.5);
+}
+#vault:after {
+  background:
+    radial-gradient(ellipse at 29% 37%, #a46e324c, transparent 43%),
+    linear-gradient(0deg, #0a0603f2, transparent 45%), var(--grain);
+}
+.display-case {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  left: 1%;
+  width: 55%;
+  top: 7%;
+  height: 61%;
+}
+#deckStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  filter: drop-shadow(0 2.7vh 2vh #0a0504bb);
+}
+#deckStage canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+#deckStage #flatDeck {
+  display: none;
+}
+.no3d #deckStage canvas:not(#flatDeck) {
+  display: none;
+}
+.no3d #deckStage #flatDeck {
+  display: block;
+  height: 78%;
+  width: auto;
+  inset: auto;
+  border-radius: 7%;
+}
+.display-case span {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: clamp(14px, 1.8vh, 22px);
+  color: #ebd4b0;
+}
+.display-case svg {
+  color: #ffc16a;
+}
+.vault-copy {
+  left: 56%;
+  top: 37%;
+  width: 39%;
+}
+.vault-copy h2 {
+  font-size: min(5.7vw, 8.5vh);
+  text-wrap: balance;
+  margin-block: 0.33em;
+}
+.vault-copy p {
+  max-width: 21em;
+  line-height: 1.5;
+  color: #e4d4bf;
+  margin-bottom: 1.7em;
+}
+#vaultCount {
+  color: #fff1d2;
+  letter-spacing: 0.05em;
+}
+#equip:disabled {
+  filter: sepia(0.85) brightness(0.84);
+}
+#shelf {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  width: 88%;
+  left: 6%;
+  bottom: 5.5%;
+  height: 21%;
+  border-top: 1px solid #c999505c;
+  gap: min(2vw, 4.5vh);
+  padding-top: 4vh;
+}
+#shelf button {
+  height: 100%;
+  position: relative;
+  aspect-ratio: 512/722;
+  border-radius: 8%;
+}
+#shelf canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 7%;
+  box-shadow: 0 7px 19px #0008;
+}
+#shelf button.locked canvas {
+  filter: brightness(0.64) saturate(0.85);
+}
+#shelf button:is(:hover, [aria-pressed='true']) {
+  transform: translateY(-5%);
+  filter: brightness(1.16);
+}
+#shelf button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #331d07,
+    0 0 0 5px #f4bf70,
+    0 0 32px #e9a34577;
+}
+#shelf span:not(:empty) {
+  position: absolute;
+  bottom: -6%;
+  display: grid;
+  place-items: center;
+  background: #23140bef;
+  padding: 0.32em;
+  border: 1px solid #d39c57;
+  border-radius: 50%;
+  color: #fdd283;
+}
+#shelf button:not(.locked) span:not(:empty) {
+  background: #136044;
+  color: #fff0c4;
+}
+#shelf .icon {
+  width: clamp(14px, 1.24vw, 25px);
+  height: auto;
+}
+
+/* Placar e premiação */
+#app.cinema[data-room='storm']:before {
+  top: 7%;
+  background-position: center top;
+  filter: brightness(1);
+}
+#app[data-room='storm'] .topbar {
+  background: linear-gradient(#06111a, #07141ed9);
+}
+#app[data-room='storm'] .hud {
+  background: var(--grain), linear-gradient(#121922, #070c12);
+}
+#duelScore {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  color: #ffe7b8;
+  background: #130b06e3;
+  padding: 4px 1em;
+  border-bottom: 1px solid #ae7e454f;
+}
+#duelScore > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+#duelScore strong {
+  font: 500 15px Oswald;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#duelScore span {
+  display: flex;
+  gap: 0.24em;
+}
+#duelScore i {
+  display: block;
+  width: 1.12em;
+  aspect-ratio: 1;
+  clip-path: polygon(50% 0, 64% 34%, 100% 38%, 72% 62%, 82% 100%, 50% 79%, 18% 100%, 28% 62%, 0 38%, 36% 34%);
+  background: #866b48;
+  opacity: 0.8;
+}
+#duelScore i.lit {
+  background: linear-gradient(#fff7c3, #ffd05b 58%, #ce751c);
+  opacity: 1;
+  animation: win-star 0.68s ease;
+}
+@keyframes win-star {
+  from {
+    transform: scale(2.6) rotate(-110deg);
+    background: white;
+  }
+}
+.cinema #duelScore {
+  z-index: 1;
+  border: none;
+  position: absolute;
+  top: 14%;
+  left: 5%;
+  right: 5%;
+  justify-content: space-between;
+  background: none;
+  padding: 0;
+  font-size: clamp(15px, min(2.2vw, 3.6vh), 36px);
+}
+.cinema #duelScore > div {
+  width: 21vw;
+  min-width: 9em;
+  flex-direction: column;
+  gap: 0.23em;
+  padding: 0.34em 0 0.6em;
+  background: linear-gradient(90deg, transparent, #120904d9 23%, #160b08e3 76%, transparent);
+  border-block: 1px solid;
+  border-image: linear-gradient(90deg, transparent, #d69b48 30%, #ffe7aa 50%, #d69b48 70%, transparent) 1;
+  animation: score-in 0.65s cubic-bezier(0.22, 0.61, 0.3, 1) both;
+}
+.cinema #duelScore > div:last-child {
+  animation-delay: 0.18s;
+  --move: 8vw;
+}
+.cinema #duelScore strong {
+  font-size: 0.79em;
+  color: #ffebc5;
+}
+.cinema #duelScore span {
+  filter: drop-shadow(0 1px 4px #e4882a44);
+}
+@keyframes score-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--move, -8vw));
+  }
+}
+.btn.replay-link {
+  margin: 0 18px 12px;
+  min-height: 43px;
+  font-size: 15px;
+  align-self: stretch;
+}
+.btn.replay-link:disabled {
+  opacity: 0.47;
+}
+.duel-finale {
+  text-align: center;
+}
+.duel-finale h3 {
+  font: 400 1.8rem var(--display);
+  color: var(--pale);
+  margin: 0.18em 0;
+}
+.duel-finale .modal-actions {
+  justify-content: center;
+}
+.final-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  font: 500 1.2em Oswald;
+  letter-spacing: 0.04em;
+  color: #eed9bc;
+}
+.final-score strong {
+  font: 400 1.75em var(--display);
+  color: #ffcb77;
+}
+#prizeArt {
+  width: min(27vw, 20vh, 185px);
+  border-radius: 7%;
+  box-shadow: 0 0 28px #ffb64061;
+  transform: rotate(-6deg);
+  margin-top: 1.25em;
+  animation: reward 0.88s cubic-bezier(0.21, 0.7, 0.2, 1) both;
+}
+@keyframes reward {
+  from {
+    opacity: 0;
+    transform: perspective(410px) rotateY(-155deg) translateY(2em) scale(0.25);
+  }
+}
+.duel-finale .last-replay {
+  font-size: 15px;
+  min-height: 44px;
+  margin-top: 0.5em;
+  color: var(--pale);
+}
+.duel-finale .last-replay:hover {
+  color: white;
+}
+@media (max-width: 1000px) and (orientation: landscape) {
+  .rival-art {
+    align-items: center;
+    top: -15%;
+  }
+  #roster button span img {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+  }
+  #shelf {
+    height: auto;
+    padding-top: 4vh;
+  }
+  #shelf button {
+    width: min(10vw, 11.8vh);
+    height: auto;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #arena,
+  #vault {
+    min-height: 336px;
+    --side: 6%;
+    --base: 14px;
+  }
+  #arena [data-back],
+  #vault [data-back],
+  .legend-shortcut {
+    top: 2px;
+    min-height: 34px;
+    font-size: 14px;
+  }
+  .duel-details {
+    top: 42%;
+    width: 46%;
+    font-size: clamp(12px, 3.35vh, 15px);
+  }
+  .duel-details h2 {
+    font-size: 10vh;
+  }
+  .duel-details h3 {
+    font-size: 3.6vh;
+  }
+  .duel-details .legend-kicker {
+    display: none;
+  }
+  #rivalLine {
+    display: none;
+  }
+  #rivalPrize {
+    margin-block: 0.64em;
+    gap: 0.62em;
+  }
+  #rivalPrize canvas {
+    width: 2.3em;
+  }
+  #challenge,
+  #equip {
+    font-size: clamp(14px, 3.7vh, 18px);
+    width: min(50vh, 40vw);
+  }
+  .duel-rule {
+    font-size: 0.91em;
+  }
+  .rivals {
+    bottom: 1%;
+    width: min(85%, 147vh);
+  }
+  .roster-heading {
+    font-size: 12px;
+    line-height: 1.1;
+    margin-bottom: 0.6vh;
+  }
+  #roster button {
+    gap: 0;
+    font-size: 12px;
+  }
+  #roster button span {
+    height: 11.8vh;
+  }
+  .vault-copy {
+    top: 40%;
+    font-size: 14px;
+  }
+  .vault-copy p {
+    margin-bottom: 0.8em;
+  }
+  .display-case {
+    top: 10%;
+    height: 60%;
+  }
+  #shelf span:not(:empty) {
+    padding: 2px;
+  }
+  #shelf .icon {
+    width: 11px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #home .utilities {
+    gap: 6px;
+  }
+  #home .utilities .round:first-child:not([hidden]) {
+    margin-right: 0;
+  }
+  #home .vault-link {
+    right: 4.5%;
+    bottom: calc(min(85vw, 52vh) * 0.6515 + 9vh + 46px);
+    font-size: clamp(13px, 1.95vh, 21px);
+  }
+  #arena,
+  #vault {
+    min-height: 590px;
+    --side: 6%;
+  }
+  #arena:before {
+    background-size: auto 64%;
+    background-repeat: no-repeat;
+    background-position: center top;
+  }
+  #arena:after,
+  #arena[data-room='storm']:after {
+    background:
+      linear-gradient(0deg, #0e0907 3%, #0f0b09 41%, #100b0acc 54%, transparent 75%),
+      linear-gradient(90deg, #040506a1, transparent 77%);
+  }
+  #arena[data-room='storm']:after {
+    background:
+      linear-gradient(0deg, #01070c 2%, #06121afa 42%, #06121aab 57%, transparent 76%),
+      linear-gradient(90deg, #03091388, transparent 55%);
+  }
+  .rival-art {
+    justify-content: flex-end;
+    inset: 0 -6% auto 0;
+    mask-image: linear-gradient(black 46%, transparent 100%);
+  }
+  .rival-art img {
+    height: min(94vw, 52vh);
+    margin-top: max(45px, 6vh);
+  }
+  .duel-details {
+    top: auto;
+    bottom: 24%;
+    width: 88%;
+    transform: none;
+    font-size: clamp(14px, min(4.25vw, 2.12vh), 20px);
+  }
+  .legend-kicker {
+    font-size: 0.91em;
+    filter: drop-shadow(0 1px 4px #030609);
+  }
+  .duel-details h2 {
+    font-size: min(13vw, 7.8vh);
+    margin: 0.17em 0 0.08em;
+  }
+  .duel-details h3 {
+    font-size: 1.1em;
+  }
+  #rivalLine {
+    font-size: 1em;
+    max-width: 100%;
+    margin-top: 0.65em;
+  }
+  #rivalStyle {
+    font-size: 0.92em;
+    max-width: 100%;
+  }
+  #rivalPrize {
+    margin-block: 0.82em;
+  }
+  #rivalPrize canvas {
+    width: 2.24em;
+  }
+  #rivalPrize small {
+    font-size: 0.73em;
+  }
+  #rivalPrize strong {
+    font-size: 1em;
+  }
+  #challenge,
+  #equip {
+    width: min(85vw, 42vh);
+    font-size: min(5.3vw, 2.84vh);
+  }
+  .duel-rule {
+    font-size: 0.9em;
+  }
+  .rivals {
+    bottom: 4%;
+    width: 92%;
+  }
+  .roster-heading {
+    font-size: clamp(12px, 3.25vw, 17px);
+    margin-bottom: 1.3vh;
+    gap: 0.6em;
+  }
+  #roster button {
+    font-size: clamp(11px, 3vw, 17px);
+    gap: 0.16em;
+  }
+  #roster button span {
+    height: min(16vw, 9vh);
+  }
+  #roster button span img {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+  }
+  #roster button .icon {
+    height: 15px;
+    width: 15px;
+  }
+  .display-case {
+    top: 9%;
+    left: 0;
+    width: 100%;
+    height: 38%;
+  }
+  .display-case span {
+    font-size: 14px;
+  }
+  .vault-copy {
+    top: 51%;
+    width: 96%;
+    left: 2%;
+    transform: none;
+    align-items: center;
+    text-align: center;
+    font-size: clamp(15px, min(4.2vw, 2.3vh), 23px);
+  }
+  .vault-copy h2 {
+    font-size: min(8.5vw, 5.4vh);
+    margin: 0.24em auto 0.26em;
+  }
+  .vault-copy p {
+    line-height: 1.28;
+    margin-bottom: 1em;
+    text-wrap: balance;
+  }
+  #shelf {
+    bottom: 6%;
+    width: 95%;
+    left: 2.5%;
+    height: auto;
+    padding: 3.4vh 0.5% 0;
+    gap: 1.85vw;
+  }
+  #shelf button {
+    width: min(9.8vw, 8vh);
+    height: auto;
+    flex: none;
+  }
+  #shelf button[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 1px #24170b,
+      0 0 0 3px #ffe08a;
+  }
+  #shelf span:not(:empty) {
+    padding: 0.18em;
+  }
+  #shelf .icon {
+    width: clamp(11px, 2.8vw, 17px);
+  }
+}
+@media (max-height: 679px) and (orientation: portrait) {
+  #home .vault-link {
+    bottom: calc(min(84vw, 48vh) * 0.6515 + 7.8vh + 38px);
+  }
+  #duelScore strong {
+    font-size: 13px;
+  }
+  #duelScore span {
+    font-size: 13px;
+  }
+  #rivalLine {
+    display: none;
+  }
+  .duel-details {
+    bottom: 22.8%;
+  }
+  .duel-details h2 {
+    font-size: 7.4vh;
+  }
+  #challenge,
+  #equip {
+    font-size: 17px;
+  }
+  #vault,
+  #arena {
+    min-height: 548px;
+  }
+  .vault-copy {
+    top: 48%;
+  }
+  .display-case {
+    height: 34%;
+    top: 10%;
+  }
+  .vault-copy p {
+    margin-bottom: 0.56em;
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  #home .utilities .round {
+    width: 32px;
+    height: 32px;
+  }
+  #home .utilities {
+    gap: 4px;
+  }
+  .legend-shortcut,
+  #arena [data-back],
+  #vault [data-back] {
+    font-size: 15px;
+    top: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arena *,
+  #vault *,
+  #duelScore *,
+  #prizeArt {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 680px) {
+  #app.duel-game:not(.cinema) .street {
+    top: 87px;
+  }
+  #app.duel-game .topbar {
+    padding-inline: 5px;
+    gap: 0;
+  }
+  #app.duel-game .top-actions button {
+    min-width: 36px;
+    padding: 0;
+  }
+  #app.duel-game .pill {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 360px) {
+  #app.duel-game .top-actions button {
+    min-width: 33px;
+  }
+  #app.duel-game .pill {
+    font-size: 11px;
+  }
+}
+.compact-duel.cinema #duelScore {
+  left: 1%;
+  right: 1%;
+  top: 16.5%;
+  font-size: clamp(12px, 3.65vw, 23px);
+}
+.compact-duel.cinema #duelScore > div {
+  width: 23%;
+  min-width: 0;
+}
+.compact-duel.cinema #duelScore strong {
+  font-size: 0.9em;
+}
+.compact-duel.cinema .seat {
+  font-size: clamp(11px, 3vw, 15px);
+}
+.compact-duel.cinema .stack:before {
+  display: none;
+}
+.compact-duel.cinema .meta {
+  gap: 0.42em;
+}
+.compact-duel.cinema .badge {
+  font-size: 10px;
+}
+.compact-duel.cinema .seat:has(.marker) .badge {
+  left: 34%;
+  max-width: 72%;
+}
+.compact-duel.cinema .table-area {
+  --chip: clamp(15px, 4.3vw, 28px);
+}
+.compact-duel.cinema .banner {
+  top: 52%;
+  max-width: 90%;
+  font-size: clamp(12px, 3.1vw, 17px);
+}
+#hud {
+  position: relative;
+}
+#runout:not([hidden]) + .hud-inner {
+  visibility: hidden;
+}
+#runout {
+  position: absolute;
+  inset: 0;
+  width: min(91%, 1390px);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(6px, 1.2vh, 14px);
+  font-size: clamp(14px, 1.3vw, 20px);
+}
+.odds-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8em;
+  font-size: 0.88em;
+  color: #f2d8af;
+}
+.odds-title strong {
+  color: var(--gold);
+  font: 500 1.23em Oswald;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.odds-title:before,
+.odds-title:after {
+  content: '';
+  background: linear-gradient(90deg, transparent, #986632);
+  height: 1px;
+  flex: 1;
+}
+.odds-title:after {
+  transform: scaleX(-1);
+}
+.odds-tie {
+  border-left: 1px solid #976437;
+  padding-left: 0.8em;
+}
+.odds-players {
+  display: flex;
+  gap: 2vw;
+}
+.odds-row {
+  flex: 1;
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.odds-row span {
+  color: #f1d7b7;
+  white-space: nowrap;
+  font-size: 0.94em;
+}
+.odds-row b {
+  color: #ffd580;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.odds-row > div {
+  width: 100%;
+  height: 0.32em;
+  background: #f5d9ad29;
+  border-radius: 0.18em;
+}
+.odds-row i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #bd782e, #ffd58d);
+  border-radius: 0.18em;
+  transition: width 0.4s;
+}
+.odds-row.ahead i {
+  background: linear-gradient(90deg, #20875b, #7bffc0);
+  box-shadow: 0 0 9px #40e9a345;
+}
+.odds-row.ahead b {
+  color: #9dffce;
+}
+@media (max-width: 1200px) {
+  .odds-players[data-many='true'] .odds-row span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #runout {
+    font-size: 13px;
+    gap: 12px;
+  }
+  .odds-title {
+    gap: 0.42em;
+  }
+  .odds-tie {
+    padding-left: 0.5em;
+  }
+  .odds-players {
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .odds-row {
+    flex: 1 1 35%;
+    max-width: 48%;
+    gap: 0.22em;
+  }
+  .odds-row span {
+    order: 1;
+    width: 100%;
+  }
+  .odds-row > div {
+    order: 2;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #runout {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .odds-players {
+    flex-wrap: nowrap;
+    gap: 1vw;
+  }
+  .odds-row {
+    gap: 0.2em;
+  }
+  .odds-row span {
+    display: none;
+  }
+}
+
+.card .paper {
+  display: none;
+}
+.no3d #tableArea .card:not(.down) .paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  border-radius: 7%;
+}
+.no3d #tableArea .card:has(.paper) .ci {
+  visibility: hidden;
+}
+.no3d #tableArea .card.win {
+  box-shadow: 0 0 9px 2px var(--gold);
+}
+
+[data-room='cemetery'] {
+  --venue: url(../assets/locations/cemetery.webp);
+}
+#app[data-room='cemetery'] .topbar,
+#app[data-room='cemetery'] .hud {
+  background: linear-gradient(110deg, #100c18ef, #241b2fde, #0f0c15f5);
+}
+#arena[data-room='cemetery'] #rivalTitle {
+  color: #dbc0f8;
+}
+@media (max-width: 500px) {
+  #roster {
+    gap: 1vw;
+  }
+  #roster button {
+    font-size: clamp(9px, 2.62vw, 13px);
+    letter-spacing: 0.01em;
+  }
+}
