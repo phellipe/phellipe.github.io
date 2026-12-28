@@ -51,7 +51,7 @@ html = swap(html, '<script src="game.bundle.js" defer></script>', `<style>
     </style>
     <script src="game.bundle.js" defer onload="document.getElementById('carregando').remove()" onerror="document.getElementById('carregando').textContent = 'O jogo não carregou. Recarregue a página.'"></script>`);
 html = swap(html, '<body>', `<body>
-    <p class="carregando" id="carregando" role="status">Carregando o jogo (17 MB)…</p>`);
+    <p class="carregando" id="carregando" role="status">Carregando o jogo (13 MB)…</p>`);
 html = swap(html, '<div id="dust" aria-hidden="true"></div>', `<div id="dust" aria-hidden="true"></div>
         <a class="portfolio" href="/#poquer">phellipe.eti.br</a>`);
 writeFileSync(join(out, 'index.html'), html);
